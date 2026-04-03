@@ -1,0 +1,373 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCart } from '@/hooks/use-cart';
+import { useAddresses } from '@/hooks/use-account';
+import { useShippingRates, usePlaceOrder } from '@/hooks/use-checkout';
+import { useAuthStore } from '@/stores/auth-store';
+import type { Address } from '@/types/customer';
+import type { ShippingRate } from '@/types/shipping';
+import { formatMAD, cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { toast } from '@/components/ui/toaster';
+import Link from 'next/link';
+import { MapPin, Truck, CreditCard, Check, ShoppingBag, Lock, ArrowLeft } from 'lucide-react';
+
+type Step = 'address' | 'shipping' | 'payment';
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const customer = useAuthStore((s) => s.customer);
+  const { data: cart } = useCart();
+  const { data: addressesData } = useAddresses();
+  const shippingRatesMutation = useShippingRates();
+  const placeOrder = usePlaceOrder();
+
+  const [step, setStep] = useState<Step>('address');
+  const [shippingAddressId, setShippingAddressId] = useState('');
+  const [billingAddressId, setBillingAddressId] = useState('');
+  const [sameBilling, setSameBilling] = useState(true);
+  const [shippingRates, setShippingRates] = useState<ShippingRate[]>([]);
+  const [selectedRateId, setSelectedRateId] = useState('');
+  const [paymentProvider, setPaymentProvider] = useState('stripe');
+  const [email, setEmail] = useState(customer?.email ?? '');
+  const [phone, setPhone] = useState('');
+
+  const addresses = (addressesData ?? []) as Address[];
+  const shippingAddresses = addresses.filter((a) => a.type === 'shipping');
+  const billingAddresses = addresses.filter((a) => a.type === 'billing');
+  const items = cart?.items ?? [];
+
+  if (!isAuthenticated) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-20 text-center">
+        <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-5">
+          <Lock className="h-7 w-7 text-muted-foreground" />
+        </div>
+        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Sign in to checkout</h1>
+        <p className="text-muted-foreground mt-2">You need an account to complete your purchase</p>
+        <Link href="/auth/login">
+          <Button className="mt-6 rounded-xl" size="lg">Sign In</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-20 text-center">
+        <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-5">
+          <ShoppingBag className="h-7 w-7 text-muted-foreground" />
+        </div>
+        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Your cart is empty</h1>
+        <Link href="/products">
+          <Button className="mt-6 rounded-xl" size="lg">Browse Products</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  const handleAddressNext = () => {
+    if (!shippingAddressId) return;
+    const addr = addresses.find((a) => a.id === shippingAddressId);
+    if (!addr) return;
+
+    const totalWeight = items.reduce((sum, item) => sum + item.quantity * 500, 0);
+    shippingRatesMutation.mutate(
+      { country_code: addr.country_code, weight_grams: totalWeight },
+      {
+        onSuccess: (rates) => {
+          setShippingRates(rates);
+          if (rates.length > 0) setSelectedRateId(rates[0].id);
+          setStep('shipping');
+        },
+      },
+    );
+  };
+
+  const handlePlaceOrder = () => {
+    if (!cart || !selectedRateId || !shippingAddressId) return;
+    const billing = sameBilling ? shippingAddressId : billingAddressId;
+    if (!billing) return;
+
+    placeOrder.mutate(
+      {
+        cart_id: cart.id,
+        shipping_address_id: shippingAddressId,
+        billing_address_id: billing,
+        shipping_rate_id: selectedRateId,
+        payment_provider: paymentProvider,
+        customer_email: email || customer?.email || '',
+        customer_phone: phone || undefined,
+      },
+      {
+        onSuccess: (order) => {
+          toast('success', 'Order placed successfully! Thank you for your purchase.');
+          router.push(`/account/orders/${order.id}`);
+        },
+        onError: () => {
+          toast('error', 'Failed to place order. Please try again.');
+        },
+      },
+    );
+  };
+
+  const formatAddr = (a: Address) =>
+    `${a.first_name} ${a.last_name}, ${a.address_line1}, ${a.city} ${a.postal_code}`;
+
+  const steps: { key: Step; label: string; icon: typeof MapPin }[] = [
+    { key: 'address', label: 'Address', icon: MapPin },
+    { key: 'shipping', label: 'Shipping', icon: Truck },
+    { key: 'payment', label: 'Payment', icon: CreditCard },
+  ];
+
+  const stepOrder: Step[] = ['address', 'shipping', 'payment'];
+  const currentIdx = stepOrder.indexOf(step);
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Checkout</h1>
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Lock className="h-3 w-3" />
+          Secure checkout
+        </div>
+      </div>
+
+      {/* Step indicator */}
+      <div className="flex items-center gap-2 mb-10">
+        {steps.map((s, idx) => (
+          <div key={s.key} className="flex items-center gap-2 flex-1">
+            {idx > 0 && (
+              <div className={cn('h-px flex-1', idx <= currentIdx ? 'bg-primary' : 'bg-border')} />
+            )}
+            <div
+              className={cn(
+                'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all',
+                s.key === step
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : idx < currentIdx
+                    ? 'bg-primary/10 text-primary'
+                    : 'bg-muted text-muted-foreground',
+              )}
+            >
+              {idx < currentIdx ? <Check className="h-4 w-4" /> : <s.icon className="h-4 w-4" />}
+              <span className="hidden sm:inline">{s.label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          {/* Step: Address */}
+          {step === 'address' && (
+            <div className="space-y-5">
+              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">Shipping Address</h2>
+              {shippingAddresses.length === 0 ? (
+                <div className="p-6 rounded-2xl border text-center">
+                  <p className="text-sm text-muted-foreground mb-3">No shipping addresses found</p>
+                  <Link href="/account/addresses">
+                    <Button variant="outline" size="sm" className="rounded-xl">Add Address</Button>
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {shippingAddresses.map((addr) => (
+                    <button
+                      key={addr.id}
+                      onClick={() => setShippingAddressId(addr.id)}
+                      className={cn(
+                        'w-full text-left p-4 rounded-2xl border transition-all',
+                        shippingAddressId === addr.id
+                          ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                          : 'hover:border-primary/30',
+                      )}
+                    >
+                      <p className="text-sm font-medium">{formatAddr(addr)}</p>
+                      {addr.is_default && <Badge variant="secondary" className="mt-1.5 rounded-lg">Default</Badge>}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {!sameBilling && (
+                <>
+                  <h2 className="text-lg font-semibold font-[family-name:var(--font-display)] mt-6">Billing Address</h2>
+                  <div className="space-y-2">
+                    {billingAddresses.map((addr) => (
+                      <button
+                        key={addr.id}
+                        onClick={() => setBillingAddressId(addr.id)}
+                        className={cn(
+                          'w-full text-left p-4 rounded-2xl border transition-all',
+                          billingAddressId === addr.id
+                            ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                            : 'hover:border-primary/30',
+                        )}
+                      >
+                        <p className="text-sm font-medium">{formatAddr(addr)}</p>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={sameBilling}
+                  onChange={(e) => setSameBilling(e.target.checked)}
+                  className="rounded"
+                />
+                Billing address same as shipping
+              </label>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Contact Email</label>
+                  <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Phone (optional)</label>
+                  <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212..." className="rounded-xl" />
+                </div>
+              </div>
+
+              <Button onClick={handleAddressNext} disabled={!shippingAddressId} loading={shippingRatesMutation.isPending} className="rounded-xl">
+                Continue to Shipping
+              </Button>
+            </div>
+          )}
+
+          {/* Step: Shipping */}
+          {step === 'shipping' && (
+            <div className="space-y-5">
+              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">Shipping Method</h2>
+              {shippingRates.length === 0 ? (
+                <p className="text-sm text-muted-foreground p-6 rounded-2xl border text-center">
+                  No shipping rates available for your address
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {shippingRates.map((rate) => (
+                    <button
+                      key={rate.id}
+                      onClick={() => setSelectedRateId(rate.id)}
+                      className={cn(
+                        'w-full text-left p-4 rounded-2xl border flex items-center justify-between transition-all',
+                        selectedRateId === rate.id
+                          ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                          : 'hover:border-primary/30',
+                      )}
+                    >
+                      <div>
+                        <p className="text-sm font-medium">{rate.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {rate.estimated_days_min}-{rate.estimated_days_max} business days
+                        </p>
+                      </div>
+                      <span className="font-bold">{formatMAD(rate.price)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setStep('address')} className="rounded-xl">
+                  <ArrowLeft className="mr-1 h-4 w-4" /> Back
+                </Button>
+                <Button onClick={() => setStep('payment')} disabled={!selectedRateId} className="rounded-xl">
+                  Continue to Payment
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Step: Payment */}
+          {step === 'payment' && (
+            <div className="space-y-5">
+              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">Payment Method</h2>
+              <div className="space-y-2">
+                {[
+                  { id: 'stripe', label: 'Credit Card (Stripe)', icon: CreditCard },
+                  { id: 'paypal', label: 'PayPal', icon: CreditCard },
+                ].map((provider) => (
+                  <button
+                    key={provider.id}
+                    onClick={() => setPaymentProvider(provider.id)}
+                    className={cn(
+                      'w-full text-left p-4 rounded-2xl border flex items-center gap-3 transition-all',
+                      paymentProvider === provider.id
+                        ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                        : 'hover:border-primary/30',
+                    )}
+                  >
+                    <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center">
+                      <provider.icon className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <span className="text-sm font-medium">{provider.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {placeOrder.isError && (
+                <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3">
+                  <p className="text-sm text-destructive">Failed to place order. Please try again.</p>
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setStep('shipping')} className="rounded-xl">
+                  <ArrowLeft className="mr-1 h-4 w-4" /> Back
+                </Button>
+                <Button onClick={handlePlaceOrder} loading={placeOrder.isPending} className="rounded-xl" size="lg">
+                  <Lock className="mr-2 h-4 w-4" />
+                  Place Order
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Order summary sidebar */}
+        <div className="rounded-2xl border p-5 h-fit space-y-3 sticky top-24">
+          <h3 className="font-semibold font-[family-name:var(--font-display)]">Order Summary</h3>
+          <div className="space-y-2.5 max-h-48 overflow-y-auto">
+            {items.map((item) => (
+              <div key={item.id} className="flex justify-between text-sm">
+                <span className="text-muted-foreground line-clamp-1 flex-1 pr-2">
+                  {item.product_name} <span className="text-foreground font-medium">x{item.quantity}</span>
+                </span>
+                <span className="font-medium shrink-0">{formatMAD(item.unit_price * item.quantity)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="border-t pt-2.5 flex justify-between text-sm">
+            <span className="text-muted-foreground">Subtotal</span>
+            <span className="font-medium">{formatMAD(cart?.subtotal ?? 0)}</span>
+          </div>
+          {selectedRateId && shippingRates.length > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Shipping</span>
+              <span className="font-medium">
+                {formatMAD(shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0)}
+              </span>
+            </div>
+          )}
+          <div className="border-t pt-2.5 flex justify-between items-baseline">
+            <span className="font-semibold">Total</span>
+            <span className="text-xl font-bold">
+              {formatMAD(
+                (cart?.subtotal ?? 0) + (shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0),
+              )}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
