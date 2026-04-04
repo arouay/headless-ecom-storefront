@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/hooks/use-cart';
 import { useAddresses } from '@/hooks/use-account';
@@ -41,6 +41,20 @@ export default function CheckoutPage() {
   const shippingAddresses = addresses.filter((a) => a.type === 'shipping');
   const billingAddresses = addresses.filter((a) => a.type === 'billing');
   const items = cart?.items ?? [];
+
+  useEffect(() => {
+    if (shippingAddresses.length > 0 && !shippingAddressId) {
+      const defaultAddr = shippingAddresses.find((a) => a.is_default) ?? shippingAddresses[0];
+      setShippingAddressId(defaultAddr.id);
+    }
+  }, [shippingAddresses, shippingAddressId]);
+
+  useEffect(() => {
+    if (billingAddresses.length > 0 && !billingAddressId) {
+      const defaultAddr = billingAddresses.find((a) => a.is_default) ?? billingAddresses[0];
+      setBillingAddressId(defaultAddr.id);
+    }
+  }, [billingAddresses, billingAddressId]);
 
   if (!isAuthenticated) {
     return (
