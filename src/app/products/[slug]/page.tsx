@@ -33,8 +33,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 
 function ImageGallery({ images }: { images: ProductImage[] }) {
-  const [current, setCurrent] = useState(0);
   const sorted = [...images].sort((a, b) => a.sort_order - b.sort_order);
+  const primaryIndex = sorted.findIndex((img) => img.is_primary);
+  const [current, setCurrent] = useState(primaryIndex >= 0 ? primaryIndex : 0);
 
   if (sorted.length === 0) {
     return (
