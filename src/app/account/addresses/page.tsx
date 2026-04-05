@@ -23,7 +23,7 @@ const emptyAddress: CreateAddressInput = {
   city: '',
   province: '',
   postal_code: '',
-  country_code: 'MA',
+  country_code: '',
   phone: '',
   is_default: false,
 };
@@ -132,7 +132,43 @@ export default function AddressesPage() {
             <Input placeholder="Province" value={form.province} onChange={(e) => update('province', e.target.value)} />
             <Input placeholder="Postal Code" value={form.postal_code} onChange={(e) => update('postal_code', e.target.value)} />
           </div>
-          <Input placeholder="Phone (optional)" value={form.phone ?? ''} onChange={(e) => update('phone', e.target.value)} />
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              value={form.country_code}
+              onChange={(e) => update('country_code', e.target.value)}
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              <option value="">Select country</option>
+              <option value="FR">France</option>
+              <option value="DE">Germany</option>
+              <option value="ES">Spain</option>
+              <option value="IT">Italy</option>
+              <option value="PT">Portugal</option>
+              <option value="NL">Netherlands</option>
+              <option value="BE">Belgium</option>
+              <option value="AT">Austria</option>
+              <option value="IE">Ireland</option>
+              <option value="LU">Luxembourg</option>
+              <option value="GR">Greece</option>
+              <option value="PL">Poland</option>
+              <option value="CZ">Czech Republic</option>
+              <option value="SE">Sweden</option>
+              <option value="DK">Denmark</option>
+              <option value="FI">Finland</option>
+              <option value="HR">Croatia</option>
+              <option value="RO">Romania</option>
+              <option value="BG">Bulgaria</option>
+              <option value="HU">Hungary</option>
+              <option value="SK">Slovakia</option>
+              <option value="SI">Slovenia</option>
+              <option value="LT">Lithuania</option>
+              <option value="LV">Latvia</option>
+              <option value="EE">Estonia</option>
+              <option value="CY">Cyprus</option>
+              <option value="MT">Malta</option>
+            </select>
+            <Input placeholder="Phone (optional)" value={form.phone ?? ''} onChange={(e) => update('phone', e.target.value)} />
+          </div>
 
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -182,7 +218,7 @@ export default function AddressesPage() {
                     {addr.address_line2 ? `, ${addr.address_line2}` : ''}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {addr.city}, {addr.province} {addr.postal_code}
+                    {addr.city}, {addr.province} {addr.postal_code} — {addr.country_code}
                   </p>
                   {addr.phone && (
                     <p className="text-sm text-muted-foreground">{addr.phone}</p>
