@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useOrder, useCancelOrder } from '@/hooks/use-orders';
 import type { Order } from '@/types/order';
-import { formatMAD } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -84,7 +84,7 @@ export default function OrderDetailPage() {
               )}
               <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
             </div>
-            <p className="font-medium text-sm">{formatMAD(item.total_price)}</p>
+            <p className="font-medium text-sm">{formatCurrency(item.total_price)}</p>
           </div>
         ))}
       </div>
@@ -93,27 +93,27 @@ export default function OrderDetailPage() {
       <div className="rounded-xl border p-4 space-y-2 mb-6">
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Subtotal</span>
-          <span>{formatMAD(order.subtotal)}</span>
+          <span>{formatCurrency(order.subtotal)}</span>
         </div>
         {order.discount_amount > 0 && (
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Discount</span>
-            <span className="text-success">-{formatMAD(order.discount_amount)}</span>
+            <span className="text-success">-{formatCurrency(order.discount_amount)}</span>
           </div>
         )}
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Shipping</span>
-          <span>{formatMAD(order.shipping_cost)}</span>
+          <span>{formatCurrency(order.shipping_cost)}</span>
         </div>
         {order.tax_amount > 0 && (
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Tax</span>
-            <span>{formatMAD(order.tax_amount)}</span>
+            <span>{formatCurrency(order.tax_amount)}</span>
           </div>
         )}
         <div className="border-t pt-2 flex justify-between font-semibold">
           <span>Total</span>
-          <span>{formatMAD(order.grand_total)}</span>
+          <span>{formatCurrency(order.grand_total)}</span>
         </div>
       </div>
 

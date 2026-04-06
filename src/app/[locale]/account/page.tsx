@@ -14,16 +14,12 @@ import {
   LogOut,
   ChevronRight,
 } from 'lucide-react';
-
-const menuItems = [
-  { label: 'My Orders', href: '/account/orders', icon: Package, desc: 'Track and manage your orders' },
-  { label: 'Addresses', href: '/account/addresses', icon: MapPin, desc: 'Manage shipping & billing addresses' },
-  { label: 'Wishlists', href: '/account/wishlists', icon: Heart, desc: 'Products you saved for later' },
-  { label: 'Profile', href: '/account/profile', icon: User, desc: 'Update your personal information' },
-];
+import { useTranslations } from 'next-intl';
 
 export default function AccountPage() {
   const router = useRouter();
+  const t = useTranslations('account');
+  const tNav = useTranslations('nav');
   const customer = useAuthStore((s) => s.customer);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const logout = useLogout();
@@ -33,12 +29,19 @@ export default function AccountPage() {
     return null;
   }
 
+  const menuItems = [
+    { label: t('orders'), href: '/account/orders', icon: Package },
+    { label: t('addresses'), href: '/account/addresses', icon: MapPin },
+    { label: t('wishlists'), href: '/account/wishlists', icon: Heart },
+    { label: t('profile'), href: '/account/profile', icon: User },
+  ];
+
   return (
     <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">My Account</h1>
+        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">{t('title')}</h1>
         <p className="text-muted-foreground mt-1">
-          Welcome back, {customer?.first_name}!
+          {tNav('welcome', { name: customer?.first_name ?? '' })}
         </p>
       </div>
 
@@ -54,7 +57,6 @@ export default function AccountPage() {
             </div>
             <div className="flex-1">
               <p className="font-medium text-sm">{item.label}</p>
-              <p className="text-xs text-muted-foreground">{item.desc}</p>
             </div>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </Link>
@@ -76,7 +78,7 @@ export default function AccountPage() {
           loading={logout.isPending}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          Sign Out
+          {tNav('logout')}
         </Button>
       </div>
     </div>

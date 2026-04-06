@@ -19,9 +19,11 @@ import {
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 
 export function Header() {
   const router = useRouter();
+  const t = useTranslations('nav');
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const customer = useAuthStore((s) => s.customer);
   const itemCount = useCartUI((s) => s.itemCount);
@@ -55,7 +57,7 @@ export function Header() {
     <>
       {/* Announcement bar */}
       <div className="bg-accent text-accent-foreground text-center text-xs py-2.5 px-4 font-medium tracking-wide">
-        Free shipping on orders over 500 MAD &mdash; Handcrafted with love from Morocco
+        {t('announcement')}
       </div>
 
       <header
@@ -93,7 +95,7 @@ export function Header() {
                 href="/products"
                 className="text-sm font-medium hover:text-primary transition-colors relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:origin-left"
               >
-                Shop All
+                {t('shop_all')}
               </Link>
 
               <div
@@ -102,7 +104,7 @@ export function Header() {
                 onMouseLeave={() => setCategoryHover(false)}
               >
                 <button className="flex items-center gap-1 text-sm font-medium hover:text-primary transition-colors">
-                  Categories
+                  {t('categories')}
                   <ChevronDown className={cn('h-3 w-3 transition-transform', categoryHover && 'rotate-180')} />
                 </button>
                 <AnimatePresence>
@@ -129,7 +131,7 @@ export function Header() {
                             href="/categories"
                             className="block px-4 py-2.5 text-sm font-medium text-primary hover:bg-muted transition-colors"
                           >
-                            Browse All Categories
+                            {t('browse_all_categories')}
                           </Link>
                         </div>
                       </div>
@@ -142,13 +144,13 @@ export function Header() {
                 href="/brands"
                 className="text-sm font-medium hover:text-primary transition-colors relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:origin-left"
               >
-                Brands
+                {t('brands')}
               </Link>
               <Link
                 href="/campaigns"
                 className="text-sm font-medium hover:text-primary transition-colors relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:origin-left"
               >
-                Collections
+                {t('collections')}
               </Link>
             </nav>
 
@@ -158,14 +160,14 @@ export function Header() {
                 variant="ghost"
                 size="icon"
                 onClick={() => setSearchOpen(true)}
-                aria-label="Search"
+                aria-label={t('search_placeholder')}
               >
                 <Search className="h-5 w-5" />
               </Button>
 
               {isAuthenticated && (
                 <Link href="/account/wishlists">
-                  <Button variant="ghost" size="icon" aria-label="Wishlists">
+                  <Button variant="ghost" size="icon" aria-label={t('wishlists')}>
                     <Heart className="h-5 w-5" />
                   </Button>
                 </Link>
@@ -173,13 +175,13 @@ export function Header() {
 
               {isAuthenticated ? (
                 <Link href="/account">
-                  <Button variant="ghost" size="icon" aria-label="Account">
+                  <Button variant="ghost" size="icon" aria-label={t('account')}>
                     <User className="h-5 w-5" />
                   </Button>
                 </Link>
               ) : (
                 <Link href="/auth/login">
-                  <Button variant="ghost" size="icon" aria-label="Sign in">
+                  <Button variant="ghost" size="icon" aria-label={t('login')}>
                     <User className="h-5 w-5" />
                   </Button>
                 </Link>
@@ -188,7 +190,7 @@ export function Header() {
               <button
                 onClick={openCart}
                 className="relative p-2 hover:bg-muted rounded-lg transition-colors"
-                aria-label={`Cart (${itemCount} items)`}
+                aria-label={t('cart')}
               >
                 <ShoppingBag className="h-5 w-5" />
                 {itemCount > 0 && (
@@ -230,7 +232,7 @@ export function Header() {
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search for handcrafted treasures..."
+                  placeholder={t('search_placeholder')}
                   className="w-full h-16 rounded-2xl bg-background pl-14 pr-14 text-lg shadow-2xl focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <button
@@ -241,9 +243,6 @@ export function Header() {
                   <X className="h-5 w-5 text-muted-foreground" />
                 </button>
               </form>
-              <p className="text-center text-sm text-muted-foreground mt-4">
-                Try &quot;leather bag&quot;, &quot;argan oil&quot;, or &quot;berber rug&quot;
-              </p>
             </motion.div>
           </motion.div>
         )}
@@ -285,11 +284,11 @@ export function Header() {
                   onClick={() => setMobileOpen(false)}
                   className="block px-3 py-3 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
                 >
-                  Shop All
+                  {t('shop_all')}
                 </Link>
 
                 <p className="px-3 pt-4 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Categories
+                  {t('categories')}
                 </p>
                 {topCategories.map((cat) => (
                   <Link
@@ -306,7 +305,7 @@ export function Header() {
                   onClick={() => setMobileOpen(false)}
                   className="block px-3 py-2.5 text-sm text-primary font-medium rounded-lg hover:bg-muted transition-colors"
                 >
-                  View All Categories
+                  {t('view_all_categories')}
                 </Link>
 
                 <div className="border-t my-3" />
@@ -316,14 +315,14 @@ export function Header() {
                   onClick={() => setMobileOpen(false)}
                   className="block px-3 py-3 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
                 >
-                  Brands
+                  {t('brands')}
                 </Link>
                 <Link
                   href="/campaigns"
                   onClick={() => setMobileOpen(false)}
                   className="block px-3 py-3 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
                 >
-                  Collections
+                  {t('collections')}
                 </Link>
               </nav>
 
@@ -331,30 +330,30 @@ export function Header() {
                 {isAuthenticated ? (
                   <div className="space-y-1">
                     <p className="px-3 py-1 text-xs text-muted-foreground">
-                      Welcome, {customer?.first_name}
+                      {t('welcome', { name: customer?.first_name ?? '' })}
                     </p>
                     <Link
                       href="/account"
                       onClick={() => setMobileOpen(false)}
                       className="block px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
                     >
-                      My Account
+                      {t('account')}
                     </Link>
                     <Link
                       href="/account/orders"
                       onClick={() => setMobileOpen(false)}
                       className="block px-3 py-2.5 text-sm rounded-lg hover:bg-muted transition-colors"
                     >
-                      My Orders
+                      {t('my_orders')}
                     </Link>
                   </div>
                 ) : (
                   <div className="flex gap-2">
                     <Link href="/auth/login" onClick={() => setMobileOpen(false)} className="flex-1">
-                      <Button variant="outline" className="w-full">Sign In</Button>
+                      <Button variant="outline" className="w-full">{t('login')}</Button>
                     </Link>
                     <Link href="/auth/register" onClick={() => setMobileOpen(false)} className="flex-1">
-                      <Button className="w-full">Register</Button>
+                      <Button className="w-full">{t('register')}</Button>
                     </Link>
                   </div>
                 )}

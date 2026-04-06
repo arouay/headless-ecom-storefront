@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useWishlists, useCreateWishlist, useDeleteWishlist, useRemoveFromWishlist } from '@/hooks/use-wishlists';
 import type { Wishlist } from '@/types/wishlist';
-import { formatMAD } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Heart, Plus, Trash2, X } from 'lucide-react';
@@ -91,7 +91,7 @@ export default function WishlistsPage() {
                         </Link>
                         {item.variant_price != null && (
                           <p className="text-sm text-muted-foreground">
-                            {formatMAD(item.variant_price)}
+                            {formatCurrency(item.variant_price)}
                           </p>
                         )}
                       </div>

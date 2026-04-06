@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useAuthStore } from '@/stores/auth-store';
+import { useMarketStore } from '@/stores/market-store';
 import { getSessionId } from './utils';
 
 const api = axios.create({
@@ -30,6 +31,11 @@ api.interceptors.request.use((config) => {
   const sessionId = getSessionId();
   if (sessionId) {
     config.headers['X-Session-Id'] = sessionId;
+  }
+
+  const { market } = useMarketStore.getState();
+  if (market) {
+    config.headers['X-Market'] = market.code;
   }
 
   return config;

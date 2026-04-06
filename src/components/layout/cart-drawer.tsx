@@ -2,13 +2,15 @@
 
 import { useCartUI } from '@/stores/cart-store';
 import { useCart, useUpdateCartItem, useRemoveCartItem } from '@/hooks/use-cart';
-import { formatMAD } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { X, Minus, Plus, ShoppingBag, Trash2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 
 export function CartDrawer() {
+  const t = useTranslations('cart');
   const isOpen = useCartUI((s) => s.isOpen);
   const close = useCartUI((s) => s.close);
   const { data: cart } = useCart();
@@ -40,10 +42,10 @@ export function CartDrawer() {
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="h-5 w-5 text-primary" />
                 <h2 className="font-semibold text-lg font-[family-name:var(--font-display)]">
-                  Your Cart
+                  {t('title')}
                 </h2>
                 <span className="text-sm text-muted-foreground">
-                  ({items.reduce((sum, i) => sum + i.quantity, 0)} items)
+                  ({t('items', { count: items.reduce((sum, i) => sum + i.quantity, 0) })})
                 </span>
               </div>
               <button onClick={close} className="p-2 hover:bg-muted rounded-xl transition-colors">
@@ -58,14 +60,14 @@ export function CartDrawer() {
                   <div className="h-20 w-20 rounded-2xl bg-muted flex items-center justify-center mb-5">
                     <ShoppingBag className="h-9 w-9" />
                   </div>
-                  <p className="font-semibold text-foreground text-lg">Your cart is empty</p>
-                  <p className="text-sm mt-1">Discover handcrafted treasures</p>
+                  <p className="font-semibold text-foreground text-lg">{t('empty')}</p>
+                  <p className="text-sm mt-1">{t('discover')}</p>
                   <Button
                     className="mt-6 rounded-xl"
                     onClick={close}
                   >
                     <Link href="/products" className="flex items-center gap-2">
-                      Start Shopping <ArrowRight className="h-4 w-4" />
+                      {t('start_shopping')} <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
                 </div>
@@ -89,7 +91,7 @@ export function CartDrawer() {
                         </p>
                       )}
                       <p className="text-sm font-bold mt-1.5 text-primary">
-                        {formatMAD(item.unit_price)}
+                        {formatCurrency(item.unit_price)}
                       </p>
 
                       <div className="flex items-center gap-2 mt-2.5">
@@ -124,7 +126,7 @@ export function CartDrawer() {
                         </div>
 
                         <span className="text-xs text-muted-foreground ml-auto">
-                          {formatMAD(item.unit_price * item.quantity)}
+                          {formatCurrency(item.unit_price * item.quantity)}
                         </span>
 
                         <button
@@ -151,22 +153,22 @@ export function CartDrawer() {
                   </div>
                 )}
                 <div className="flex justify-between items-baseline">
-                  <span className="font-semibold">Subtotal</span>
-                  <span className="text-lg font-bold">{formatMAD(cart?.subtotal ?? 0)}</span>
+                  <span className="font-semibold">{t('subtotal')}</span>
+                  <span className="text-lg font-bold">{formatCurrency(cart?.subtotal ?? 0)}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Shipping & taxes calculated at checkout
+                  {t('shipping_note')}
                 </p>
                 <div className="space-y-2 pt-1">
                   <Link href="/checkout" onClick={close}>
                     <Button className="w-full rounded-xl" size="lg">
-                      Checkout
+                      {t('checkout')}
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>
                   <Link href="/cart" onClick={close}>
                     <Button variant="outline" className="w-full rounded-xl mt-2">
-                      View Full Cart
+                      {t('view_full_cart')}
                     </Button>
                   </Link>
                 </div>

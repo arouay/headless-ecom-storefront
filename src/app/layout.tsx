@@ -1,10 +1,5 @@
 import type { Metadata } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
-import { Providers } from '@/components/providers';
-import { Header } from '@/components/layout/header';
-import { Footer } from '@/components/layout/footer';
-import { CartDrawer } from '@/components/layout/cart-drawer';
-import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 const inter = Inter({
@@ -21,25 +16,13 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Souk Maison | Authentic Moroccan Craftsmanship',
+    default: 'Souk Maison | Authentic Craftsmanship',
     template: '%s | Souk Maison',
   },
   description:
-    'Discover handcrafted Moroccan treasures — from artisan leather goods and zellige-inspired decor to saffron spices and handwoven textiles. Curated from the souks to your home.',
-  keywords: [
-    'Moroccan crafts',
-    'artisan goods',
-    'handmade',
-    'leather bags',
-    'moroccan decor',
-    'zellige',
-    'berber rugs',
-    'saffron',
-    'argan oil',
-  ],
+    'Discover handcrafted treasures — from artisan leather goods and decor to spices and handwoven textiles. Curated for your home.',
   openGraph: {
     type: 'website',
-    locale: 'en_US',
     siteName: 'Souk Maison',
   },
 };
@@ -50,18 +33,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
-      <body className="font-sans">
-        <Providers>
-          <div className="flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
-          <CartDrawer />
-          <Toaster />
-        </Providers>
-      </body>
+    <html className={`${inter.variable} ${playfair.variable}`}>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }

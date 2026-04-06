@@ -8,18 +8,24 @@ import { useShippingRates, usePlaceOrder } from '@/hooks/use-checkout';
 import { useAuthStore } from '@/stores/auth-store';
 import type { Address } from '@/types/customer';
 import type { ShippingRate } from '@/types/shipping';
-import { formatMAD, cn } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/components/ui/toaster';
 import Link from 'next/link';
 import { MapPin, Truck, CreditCard, Check, ShoppingBag, Lock, ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 type Step = 'address' | 'shipping' | 'payment';
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const t = useTranslations('checkout');
+  const tCart = useTranslations('cart');
+  const tNav = useTranslations('nav');
+  const tAuth = useTranslations('auth');
+  const tCommon = useTranslations('common');
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const customer = useAuthStore((s) => s.customer);
   const { data: cart } = useCart();
@@ -62,10 +68,9 @@ export default function CheckoutPage() {
         <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-5">
           <Lock className="h-7 w-7 text-muted-foreground" />
         </div>
-        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Sign in to checkout</h1>
-        <p className="text-muted-foreground mt-2">You need an account to complete your purchase</p>
+        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">{tAuth('login_title')}</h1>
         <Link href="/auth/login">
-          <Button className="mt-6 rounded-xl" size="lg">Sign In</Button>
+          <Button className="mt-6 rounded-xl" size="lg">{tAuth('sign_in')}</Button>
         </Link>
       </div>
     );
@@ -77,9 +82,9 @@ export default function CheckoutPage() {
         <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-5">
           <ShoppingBag className="h-7 w-7 text-muted-foreground" />
         </div>
-        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Your cart is empty</h1>
+        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">{tCart('empty')}</h1>
         <Link href="/products">
-          <Button className="mt-6 rounded-xl" size="lg">Browse Products</Button>
+          <Button className="mt-6 rounded-xl" size="lg">{tNav('products')}</Button>
         </Link>
       </div>
     );
@@ -120,7 +125,7 @@ export default function CheckoutPage() {
       },
       {
         onSuccess: (order) => {
-          toast('success', 'Order placed successfully! Thank you for your purchase.');
+          toast('success', 'Order placed successfully!');
           router.push(`/account/orders/${order.id}`);
         },
         onError: () => {
@@ -134,9 +139,9 @@ export default function CheckoutPage() {
     `${a.first_name} ${a.last_name}, ${a.address_line1}, ${a.city} ${a.postal_code}`;
 
   const steps: { key: Step; label: string; icon: typeof MapPin }[] = [
-    { key: 'address', label: 'Address', icon: MapPin },
-    { key: 'shipping', label: 'Shipping', icon: Truck },
-    { key: 'payment', label: 'Payment', icon: CreditCard },
+    { key: 'address', label: t('shipping_address'), icon: MapPin },
+    { key: 'shipping', label: t('shipping_method'), icon: Truck },
+    { key: 'payment', label: t('payment_method'), icon: CreditCard },
   ];
 
   const stepOrder: Step[] = ['address', 'shipping', 'payment'];
@@ -145,7 +150,7 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Checkout</h1>
+        <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">{t('title')}</h1>
         <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <Lock className="h-3 w-3" />
           Secure checkout
@@ -181,12 +186,12 @@ export default function CheckoutPage() {
           {/* Step: Address */}
           {step === 'address' && (
             <div className="space-y-5">
-              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">Shipping Address</h2>
+              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">{t('shipping_address')}</h2>
               {shippingAddresses.length === 0 ? (
                 <div className="p-6 rounded-2xl border text-center">
-                  <p className="text-sm text-muted-foreground mb-3">No shipping addresses found</p>
+                  <p className="text-sm text-muted-foreground mb-3">{t('no_addresses')}</p>
                   <Link href="/account/addresses">
-                    <Button variant="outline" size="sm" className="rounded-xl">Add Address</Button>
+                    <Button variant="outline" size="sm" className="rounded-xl">{tCommon('save')}</Button>
                   </Link>
                 </div>
               ) : (
@@ -211,7 +216,7 @@ export default function CheckoutPage() {
 
               {!sameBilling && (
                 <>
-                  <h2 className="text-lg font-semibold font-[family-name:var(--font-display)] mt-6">Billing Address</h2>
+                  <h2 className="text-lg font-semibold font-[family-name:var(--font-display)] mt-6">{t('billing_address')}</h2>
                   <div className="space-y-2">
                     {billingAddresses.map((addr) => (
                       <button
@@ -243,17 +248,17 @@ export default function CheckoutPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Contact Email</label>
+                  <label className="text-sm font-medium">{tAuth('email')}</label>
                   <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Phone (optional)</label>
-                  <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212..." className="rounded-xl" />
+                  <label className="text-sm font-medium">{tAuth('phone')}</label>
+                  <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+33..." className="rounded-xl" />
                 </div>
               </div>
 
               <Button onClick={handleAddressNext} disabled={!shippingAddressId} loading={shippingRatesMutation.isPending} className="rounded-xl">
-                Continue to Shipping
+                {t('shipping_method')}
               </Button>
             </div>
           )}
@@ -261,7 +266,7 @@ export default function CheckoutPage() {
           {/* Step: Shipping */}
           {step === 'shipping' && (
             <div className="space-y-5">
-              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">Shipping Method</h2>
+              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">{t('shipping_method')}</h2>
               {shippingRates.length === 0 ? (
                 <p className="text-sm text-muted-foreground p-6 rounded-2xl border text-center">
                   No shipping rates available for your address
@@ -285,17 +290,17 @@ export default function CheckoutPage() {
                           {rate.estimated_days_min}-{rate.estimated_days_max} business days
                         </p>
                       </div>
-                      <span className="font-bold">{formatMAD(rate.price)}</span>
+                      <span className="font-bold">{formatCurrency(rate.price)}</span>
                     </button>
                   ))}
                 </div>
               )}
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setStep('address')} className="rounded-xl">
-                  <ArrowLeft className="mr-1 h-4 w-4" /> Back
+                  <ArrowLeft className="mr-1 h-4 w-4" /> {tCommon('back')}
                 </Button>
                 <Button onClick={() => setStep('payment')} disabled={!selectedRateId} className="rounded-xl">
-                  Continue to Payment
+                  {t('payment_method')}
                 </Button>
               </div>
             </div>
@@ -304,7 +309,7 @@ export default function CheckoutPage() {
           {/* Step: Payment */}
           {step === 'payment' && (
             <div className="space-y-5">
-              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">Payment Method</h2>
+              <h2 className="text-lg font-semibold font-[family-name:var(--font-display)]">{t('payment_method')}</h2>
               <div className="space-y-2">
                 {[
                   { id: 'stripe', label: 'Credit Card (Stripe)', icon: CreditCard },
@@ -336,11 +341,11 @@ export default function CheckoutPage() {
 
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setStep('shipping')} className="rounded-xl">
-                  <ArrowLeft className="mr-1 h-4 w-4" /> Back
+                  <ArrowLeft className="mr-1 h-4 w-4" /> {tCommon('back')}
                 </Button>
                 <Button onClick={handlePlaceOrder} loading={placeOrder.isPending} className="rounded-xl" size="lg">
                   <Lock className="mr-2 h-4 w-4" />
-                  Place Order
+                  {t('place_order')}
                 </Button>
               </div>
             </div>
@@ -349,33 +354,33 @@ export default function CheckoutPage() {
 
         {/* Order summary sidebar */}
         <div className="rounded-2xl border p-5 h-fit space-y-3 sticky top-24">
-          <h3 className="font-semibold font-[family-name:var(--font-display)]">Order Summary</h3>
+          <h3 className="font-semibold font-[family-name:var(--font-display)]">{t('order_summary')}</h3>
           <div className="space-y-2.5 max-h-48 overflow-y-auto">
             {items.map((item) => (
               <div key={item.id} className="flex justify-between text-sm">
                 <span className="text-muted-foreground line-clamp-1 flex-1 pr-2">
                   {item.product_name} <span className="text-foreground font-medium">x{item.quantity}</span>
                 </span>
-                <span className="font-medium shrink-0">{formatMAD(item.unit_price * item.quantity)}</span>
+                <span className="font-medium shrink-0">{formatCurrency(item.unit_price * item.quantity)}</span>
               </div>
             ))}
           </div>
           <div className="border-t pt-2.5 flex justify-between text-sm">
-            <span className="text-muted-foreground">Subtotal</span>
-            <span className="font-medium">{formatMAD(cart?.subtotal ?? 0)}</span>
+            <span className="text-muted-foreground">{t('subtotal')}</span>
+            <span className="font-medium">{formatCurrency(cart?.subtotal ?? 0)}</span>
           </div>
           {selectedRateId && shippingRates.length > 0 && (
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Shipping</span>
+              <span className="text-muted-foreground">{t('shipping')}</span>
               <span className="font-medium">
-                {formatMAD(shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0)}
+                {formatCurrency(shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0)}
               </span>
             </div>
           )}
           <div className="border-t pt-2.5 flex justify-between items-baseline">
-            <span className="font-semibold">Total</span>
+            <span className="font-semibold">{t('total')}</span>
             <span className="text-xl font-bold">
-              {formatMAD(
+              {formatCurrency(
                 (cart?.subtotal ?? 0) + (shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0),
               )}
             </span>

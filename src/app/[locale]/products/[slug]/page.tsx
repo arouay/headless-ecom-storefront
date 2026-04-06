@@ -10,7 +10,7 @@ import { useReviewSummary, useProductReviews, useCreateReview } from '@/hooks/us
 import { useAuthStore } from '@/stores/auth-store';
 import type { Product, ProductVariant, ProductImage } from '@/types/product';
 import type { Review } from '@/types/review';
-import { formatMAD, cn } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
+import { useTranslations } from 'next-intl';
 
 function ImageGallery({ images }: { images: ProductImage[] }) {
   const sorted = [...images].sort((a, b) => a.sort_order - b.sort_order);
@@ -139,6 +140,8 @@ function StarRating({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md
 }
 
 function ReviewsSection({ productId }: { productId: string }) {
+  const t = useTranslations('product');
+  const tCommon = useTranslations('common');
   const { data: summary } = useReviewSummary(productId);
   const { data: reviewsData } = useProductReviews(productId);
   const createReview = useCreateReview();
@@ -169,10 +172,10 @@ function ReviewsSection({ productId }: { productId: string }) {
   return (
     <section className="mt-16">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-xl font-bold font-[family-name:var(--font-display)]">Customer Reviews</h2>
+        <h2 className="text-xl font-bold font-[family-name:var(--font-display)]">{t('reviews')}</h2>
         {isAuthenticated && (
           <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setShowForm(!showForm)}>
-            Write a Review
+            {t('add_review')}
           </Button>
         )}
       </div>
@@ -183,7 +186,7 @@ function ReviewsSection({ productId }: { productId: string }) {
             <p className="text-3xl font-bold">{summary.avg_rating.toFixed(1)}</p>
             <StarRating rating={summary.avg_rating} size="md" />
             <p className="text-xs text-muted-foreground mt-1">
-              {summary.count} review{summary.count !== 1 ? 's' : ''}
+              {summary.count} {t('reviews').toLowerCase()}
             </p>
           </div>
           <div className="flex-1 space-y-1 pl-4 border-l">
@@ -231,10 +234,10 @@ function ReviewsSection({ productId }: { productId: string }) {
           />
           <div className="flex gap-2">
             <Button type="submit" size="sm" className="rounded-xl" loading={createReview.isPending}>
-              Submit Review
+              {tCommon('save')}
             </Button>
             <Button type="button" variant="ghost" size="sm" className="rounded-xl" onClick={() => setShowForm(false)}>
-              Cancel
+              {tCommon('cancel')}
             </Button>
           </div>
         </form>
@@ -274,6 +277,9 @@ export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data, isLoading } = useProduct(slug);
   const addToCart = useAddToCart();
+  const t = useTranslations('product');
+  const tCommon = useTranslations('common');
+  const tNav = useTranslations('nav');
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [quantity, setQuantity] = useState(1);
 
@@ -301,7 +307,7 @@ export default function ProductDetailPage() {
         <p className="text-muted-foreground mt-2">The product you&apos;re looking for doesn&apos;t exist.</p>
         <Link href="/products">
           <Button variant="outline" className="mt-6 rounded-xl">
-            Back to Products
+            {tCommon('back')}
           </Button>
         </Link>
       </div>
@@ -332,9 +338,9 @@ export default function ProductDetailPage() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-        <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
+        <Link href="/" className="hover:text-foreground transition-colors">{tNav('home')}</Link>
         <span className="text-border">/</span>
-        <Link href="/products" className="hover:text-foreground transition-colors">Products</Link>
+        <Link href="/products" className="hover:text-foreground transition-colors">{tNav('products')}</Link>
         {product.categories?.[0] && (
           <>
             <span className="text-border">/</span>
@@ -370,12 +376,12 @@ export default function ProductDetailPage() {
           {active && (
             <div className="flex items-center gap-3">
               <span className="text-2xl font-bold text-primary">
-                {formatMAD(active.price)}
+                {formatCurrency(active.price)}
               </span>
               {active.compare_at_price && active.compare_at_price > active.price && (
                 <>
                   <span className="text-lg text-muted-foreground line-through">
-                    {formatMAD(active.compare_at_price)}
+                    {formatCurrency(active.compare_at_price)}
                   </span>
                   <Badge variant="destructive" className="rounded-lg">
                     -{Math.round(((active.compare_at_price - active.price) / active.compare_at_price) * 100)}% OFF
@@ -393,7 +399,7 @@ export default function ProductDetailPage() {
           {/* Variant selection */}
           {variants.length > 1 && (
             <div>
-              <p className="text-sm font-semibold mb-3">Choose variant</p>
+              <p className="text-sm font-semibold mb-3">{t('select_variant')}</p>
               <div className="flex flex-wrap gap-2">
                 {variants.map((v) => (
                   <button
@@ -441,7 +447,7 @@ export default function ProductDetailPage() {
               loading={addToCart.isPending}
             >
               <ShoppingBag className="mr-2 h-4 w-4" />
-              Add to Cart
+              {tCommon('add_to_cart')}
             </Button>
 
             <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl">
@@ -456,11 +462,11 @@ export default function ProductDetailPage() {
           {/* Trust signals */}
           <div className="grid grid-cols-3 gap-4 pt-6 border-t">
             {[
-              { icon: Truck, label: 'Free Shipping', desc: 'Over 500 MAD' },
-              { icon: RotateCcw, label: 'Easy Returns', desc: '30-day policy' },
-              { icon: Shield, label: '100% Authentic', desc: 'Handcrafted' },
-            ].map((f) => (
-              <div key={f.label} className="text-center">
+              { icon: Truck, label: tCommon('free_shipping'), desc: tCommon('free_shipping_threshold', { amount: '50€' }) },
+              { icon: RotateCcw, label: tCommon('easy_returns'), desc: tCommon('easy_returns_desc') },
+              { icon: Shield, label: tCommon('authentic'), desc: tCommon('authentic_desc') },
+            ].map((f, i) => (
+              <div key={i} className="text-center">
                 <div className="mx-auto h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center mb-2">
                   <f.icon className="h-4 w-4 text-primary" />
                 </div>
@@ -473,7 +479,7 @@ export default function ProductDetailPage() {
           {/* Full description */}
           {product.description && (
             <div className="pt-6 border-t">
-              <h3 className="text-sm font-semibold mb-3">Description</h3>
+              <h3 className="text-sm font-semibold mb-3">{t('description')}</h3>
               <p className="text-sm text-muted-foreground whitespace-pre-line leading-relaxed">
                 {product.description}
               </p>
@@ -483,7 +489,7 @@ export default function ProductDetailPage() {
           {/* Categories */}
           {product.categories && product.categories.length > 0 && (
             <div className="flex items-center gap-2 pt-6 border-t">
-              <span className="text-sm text-muted-foreground">Categories:</span>
+              <span className="text-sm text-muted-foreground">{t('categories')}:</span>
               {product.categories.map((cat) => (
                 <Link key={cat.id} href={`/categories/${cat.slug}`}>
                   <Badge variant="secondary" className="rounded-lg">{cat.name}</Badge>

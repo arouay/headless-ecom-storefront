@@ -13,8 +13,11 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowRight, Truck, Shield, RotateCcw, Sparkles, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 
 function HeroSection() {
+  const t = useTranslations('home');
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-accent/8 via-primary/5 to-secondary/10">
       <div className="moroccan-pattern absolute inset-0" />
@@ -27,7 +30,7 @@ function HeroSection() {
           >
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary mb-4 px-3 py-1 rounded-full bg-primary/10">
               <Sparkles className="h-3.5 w-3.5" />
-              Handcrafted in Morocco
+              {t('hero_badge')}
             </span>
           </motion.div>
 
@@ -37,9 +40,9 @@ function HeroSection() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight font-[family-name:var(--font-display)]"
           >
-            Where Tradition
+            {t('hero_title_1')}
             <br />
-            Meets <span className="text-primary">Your Home</span>
+            {t('hero_title_2')} <span className="text-primary">{t('hero_title_highlight')}</span>
           </motion.h1>
 
           <motion.p
@@ -48,9 +51,7 @@ function HeroSection() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="mt-6 text-lg text-muted-foreground max-w-lg leading-relaxed"
           >
-            Discover artisan leather goods, hand-woven textiles, aromatic spices,
-            and zellige-inspired decor &mdash; curated from the souks of
-            Marrakech, Fes, and Essaouira.
+            {t('hero_description')}
           </motion.p>
 
           <motion.div
@@ -61,13 +62,13 @@ function HeroSection() {
           >
             <Link href="/products">
               <Button size="lg" className="rounded-xl">
-                Explore the Souk
+                {t('explore')}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <Link href="/campaigns">
               <Button variant="outline" size="lg" className="rounded-xl">
-                View Collections
+                {t('view_collections')}
               </Button>
             </Link>
           </motion.div>
@@ -87,7 +88,7 @@ function HeroSection() {
               <span className="ml-1 font-medium text-foreground">4.9/5</span>
             </div>
             <span className="text-border">|</span>
-            <span>Trusted by 10,000+ customers</span>
+            <span>{t('trusted_by')}</span>
           </motion.div>
         </div>
       </div>
@@ -96,11 +97,14 @@ function HeroSection() {
 }
 
 function FeaturesBar() {
+  const t = useTranslations('common');
+  const tHome = useTranslations('home');
+
   const features = [
-    { icon: Truck, label: 'Free Shipping', desc: 'Orders over 500 MAD' },
-    { icon: Shield, label: 'Authentic Crafts', desc: '100% handmade guarantee' },
-    { icon: RotateCcw, label: 'Easy Returns', desc: '30-day return policy' },
-    { icon: Sparkles, label: 'Curated Selection', desc: 'Handpicked artisan goods' },
+    { icon: Truck, label: t('free_shipping'), desc: t('free_shipping_threshold', { amount: '50€' }) },
+    { icon: Shield, label: t('authentic'), desc: t('authentic_desc') },
+    { icon: RotateCcw, label: t('easy_returns'), desc: t('easy_returns_desc') },
+    { icon: Sparkles, label: tHome('curated_selection'), desc: tHome('curated_selection_desc') },
   ];
 
   return (
@@ -109,7 +113,7 @@ function FeaturesBar() {
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
           {features.map((f, i) => (
             <motion.div
-              key={f.label}
+              key={i}
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -132,6 +136,8 @@ function FeaturesBar() {
 }
 
 function CategoriesSection() {
+  const t = useTranslations('home');
+  const tCommon = useTranslations('common');
   const { data, isLoading } = useCategories();
   const categories = ((data ?? []) as Category[]).slice(0, 6);
 
@@ -158,15 +164,15 @@ function CategoriesSection() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold font-[family-name:var(--font-display)]">
-              Shop by Category
+              {t('shop_by_category')}
             </h2>
-            <p className="text-muted-foreground mt-1">Find exactly what you&apos;re looking for</p>
+            <p className="text-muted-foreground mt-1">{t('shop_by_category_desc')}</p>
           </div>
           <Link
             href="/categories"
             className="hidden sm:flex items-center gap-1 text-sm font-medium text-primary hover:underline"
           >
-            View All <ArrowRight className="h-3.5 w-3.5" />
+            {tCommon('view_all')} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -205,7 +211,7 @@ function CategoriesSection() {
           href="/categories"
           className="flex sm:hidden items-center justify-center gap-1 text-sm font-medium text-primary mt-6 hover:underline"
         >
-          View All Categories <ArrowRight className="h-3.5 w-3.5" />
+          {tCommon('view_all')} <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </section>
@@ -213,6 +219,8 @@ function CategoriesSection() {
 }
 
 function FeaturedProductsSection() {
+  const t = useTranslations('home');
+  const tNav = useTranslations('nav');
   const { data, isLoading } = useFeaturedProducts();
   const products = (data?.data ?? []) as Product[];
 
@@ -222,17 +230,17 @@ function FeaturedProductsSection() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold font-[family-name:var(--font-display)]">
-              Featured Treasures
+              {t('featured_treasures')}
             </h2>
             <p className="text-muted-foreground mt-1">
-              Handpicked by our artisan curators
+              {t('featured_treasures_desc')}
             </p>
           </div>
           <Link
             href="/products?sort=featured"
             className="hidden sm:flex items-center gap-1 text-sm font-medium text-primary hover:underline"
           >
-            Shop All <ArrowRight className="h-3.5 w-3.5" />
+            {tNav('shop_all')} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
         <ProductGrid products={products} loading={isLoading} />
@@ -240,7 +248,7 @@ function FeaturedProductsSection() {
           href="/products?sort=featured"
           className="flex sm:hidden items-center justify-center gap-1 text-sm font-medium text-primary mt-6 hover:underline"
         >
-          View All Products <ArrowRight className="h-3.5 w-3.5" />
+          {tNav('shop_all')} <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </section>
@@ -248,6 +256,8 @@ function FeaturedProductsSection() {
 }
 
 function StoryBanner() {
+  const t = useTranslations('home');
+
   return (
     <section className="py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -255,16 +265,14 @@ function StoryBanner() {
           <div className="moroccan-pattern absolute inset-0 opacity-30" />
           <div className="relative px-8 py-16 md:px-16 md:py-20 text-center max-w-2xl mx-auto">
             <h2 className="text-2xl md:text-3xl font-bold font-[family-name:var(--font-display)] text-accent-foreground">
-              The Art of Moroccan Craftsmanship
+              {t('story_title')}
             </h2>
             <p className="mt-4 text-accent-foreground/80 leading-relaxed">
-              Every product in our collection is handcrafted by skilled artisans using
-              techniques passed down through generations. When you shop with Souk Maison,
-              you&apos;re supporting families and preserving centuries of cultural heritage.
+              {t('story_description')}
             </p>
             <Link href="/products" className="mt-6 inline-block">
               <Button size="lg" variant="secondary" className="rounded-xl">
-                Discover Our Story
+                {t('discover_story')}
               </Button>
             </Link>
           </div>
@@ -275,6 +283,8 @@ function StoryBanner() {
 }
 
 function CampaignsSection() {
+  const t = useTranslations('home');
+  const tCommon = useTranslations('common');
   const { data, isLoading } = useCampaigns();
   const campaigns = ((data ?? []) as Campaign[]).slice(0, 3);
 
@@ -286,17 +296,17 @@ function CampaignsSection() {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold font-[family-name:var(--font-display)]">
-              Curated Collections
+              {t('curated_collections')}
             </h2>
             <p className="text-muted-foreground mt-1">
-              Explore our themed selections
+              {t('curated_collections_desc')}
             </p>
           </div>
           <Link
             href="/campaigns"
             className="hidden sm:flex items-center gap-1 text-sm font-medium text-primary hover:underline"
           >
-            View All <ArrowRight className="h-3.5 w-3.5" />
+            {tCommon('view_all')} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
         <div className="grid gap-6 md:grid-cols-3">
@@ -336,7 +346,7 @@ function CampaignsSection() {
                     </p>
                   )}
                   <span className="inline-flex items-center gap-1 text-sm font-medium text-primary mt-3">
-                    Shop Collection <ArrowRight className="h-3.5 w-3.5" />
+                    {t('shop_collection')} <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                 </div>
               </Link>
@@ -349,15 +359,17 @@ function CampaignsSection() {
 }
 
 function NewsletterSection() {
+  const t = useTranslations('home');
+
   return (
     <section className="py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-lg mx-auto">
           <h2 className="text-2xl md:text-3xl font-bold font-[family-name:var(--font-display)]">
-            Join the Souk
+            {t('newsletter_title')}
           </h2>
           <p className="text-muted-foreground mt-2">
-            Get early access to new arrivals, exclusive offers, and stories from our artisans.
+            {t('newsletter_desc')}
           </p>
           <form
             onSubmit={(e) => e.preventDefault()}
@@ -365,15 +377,15 @@ function NewsletterSection() {
           >
             <input
               type="email"
-              placeholder="Enter your email"
+              placeholder={t('email_placeholder')}
               className="flex-1 h-12 rounded-xl border bg-background px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             />
             <Button size="lg" className="rounded-xl shrink-0">
-              Subscribe
+              {t('subscribe')}
             </Button>
           </form>
           <p className="text-xs text-muted-foreground mt-3">
-            No spam. Unsubscribe anytime.
+            {t('no_spam')}
           </p>
         </div>
       </div>

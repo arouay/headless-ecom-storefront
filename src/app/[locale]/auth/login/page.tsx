@@ -9,9 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toaster';
 import { Eye, EyeOff } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export default function LoginPage() {
   const router = useRouter();
+  const t = useTranslations('auth');
   const login = useLogin();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [email, setEmail] = useState('');
@@ -43,14 +45,14 @@ export default function LoginPage() {
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary mb-4">
             <span className="text-primary-foreground font-bold text-lg font-[family-name:var(--font-display)]">S</span>
           </div>
-          <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Welcome back</h1>
-          <p className="text-muted-foreground mt-1">Sign in to your Souk Maison account</p>
+          <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">{t('login_title')}</h1>
+          <p className="text-muted-foreground mt-1">{t('login_subtitle')}</p>
         </div>
 
         <div className="rounded-2xl border bg-card p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Email</label>
+              <label className="text-sm font-medium mb-1.5 block">{t('email')}</label>
               <Input
                 type="email"
                 value={email}
@@ -61,13 +63,12 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Password</label>
+              <label className="text-sm font-medium mb-1.5 block">{t('password')}</label>
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
                   required
                   className="rounded-xl pr-10"
                 />
@@ -86,14 +87,14 @@ export default function LoginPage() {
                 href="/auth/forgot-password"
                 className="text-sm text-primary hover:underline"
               >
-                Forgot password?
+                {t('forgot_password')}
               </Link>
             </div>
 
             {login.isError && (
               <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3">
                 <p className="text-sm text-destructive">
-                  Invalid email or password. Please try again.
+                  {t('login_error')}
                 </p>
               </div>
             )}
@@ -104,15 +105,15 @@ export default function LoginPage() {
               size="lg"
               loading={login.isPending}
             >
-              Sign In
+              {t('sign_in')}
             </Button>
           </form>
         </div>
 
         <p className="text-center text-sm text-muted-foreground mt-6">
-          Don&apos;t have an account?{' '}
+          {t('no_account')}{' '}
           <Link href="/auth/register" className="text-primary font-medium hover:underline">
-            Create one
+            {t('create_one')}
           </Link>
         </p>
       </div>

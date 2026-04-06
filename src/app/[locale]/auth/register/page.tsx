@@ -8,9 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toaster';
 import { Eye, EyeOff } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const t = useTranslations('auth');
   const register = useRegister();
   const [form, setForm] = useState({
     first_name: '',
@@ -44,9 +46,9 @@ export default function RegisterPage() {
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary mb-4">
             <span className="text-primary-foreground font-bold text-lg font-[family-name:var(--font-display)]">S</span>
           </div>
-          <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Join Souk Maison</h1>
+          <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">{t('register_title')}</h1>
           <p className="text-muted-foreground mt-1">
-            Create an account and start discovering
+            {t('register_subtitle')}
           </p>
         </div>
 
@@ -54,7 +56,7 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-sm font-medium mb-1.5 block">First Name</label>
+                <label className="text-sm font-medium mb-1.5 block">{t('first_name')}</label>
                 <Input
                   value={form.first_name}
                   onChange={(e) => update('first_name', e.target.value)}
@@ -63,7 +65,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1.5 block">Last Name</label>
+                <label className="text-sm font-medium mb-1.5 block">{t('last_name')}</label>
                 <Input
                   value={form.last_name}
                   onChange={(e) => update('last_name', e.target.value)}
@@ -74,7 +76,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Email</label>
+              <label className="text-sm font-medium mb-1.5 block">{t('email')}</label>
               <Input
                 type="email"
                 value={form.email}
@@ -86,24 +88,23 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Phone (optional)</label>
+              <label className="text-sm font-medium mb-1.5 block">{t('phone')}</label>
               <Input
                 type="tel"
                 value={form.phone}
                 onChange={(e) => update('phone', e.target.value)}
-                placeholder="+212..."
+                placeholder="+33..."
                 className="rounded-xl"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Password</label>
+              <label className="text-sm font-medium mb-1.5 block">{t('password')}</label>
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   value={form.password}
                   onChange={(e) => update('password', e.target.value)}
-                  placeholder="Min 8 chars, uppercase, lowercase, digit"
                   required
                   minLength={8}
                   className="rounded-xl pr-10"
@@ -121,21 +122,21 @@ export default function RegisterPage() {
             {register.isError && (
               <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3">
                 <p className="text-sm text-destructive">
-                  Registration failed. The email may already be in use.
+                  {t('register_error')}
                 </p>
               </div>
             )}
 
             <Button type="submit" className="w-full rounded-xl" size="lg" loading={register.isPending}>
-              Create Account
+              {t('create_account')}
             </Button>
           </form>
         </div>
 
         <p className="text-center text-sm text-muted-foreground mt-6">
-          Already have an account?{' '}
+          {t('have_account')}{' '}
           <Link href="/auth/login" className="text-primary font-medium hover:underline">
-            Sign in
+            {t('sign_in_link')}
           </Link>
         </p>
       </div>

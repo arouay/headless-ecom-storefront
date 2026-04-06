@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest' },
@@ -25,6 +26,8 @@ const SORT_OPTIONS = [
 ];
 
 function ProductsContent() {
+  const t = useTranslations('nav');
+  const tCommon = useTranslations('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -74,7 +77,7 @@ function ProductsContent() {
       {/* Top bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Products</h1>
+          <h1 className="text-2xl font-bold">{t('products')}</h1>
           {pagination && (
             <p className="text-sm text-muted-foreground mt-1">
               {pagination.total} product{pagination.total !== 1 ? 's' : ''} found
@@ -87,7 +90,7 @@ function ProductsContent() {
           <div className="relative flex-1 sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search products..."
+              placeholder={t('search_placeholder')}
               className="pl-9"
               defaultValue={q}
               onKeyDown={(e) => {
@@ -138,7 +141,7 @@ function ProductsContent() {
         >
           {/* Categories */}
           <div>
-            <h3 className="text-sm font-semibold mb-3">Categories</h3>
+            <h3 className="text-sm font-semibold mb-3">{t('categories')}</h3>
             <div className="space-y-1">
               <button
                 onClick={() => updateParams({ category: '' })}
@@ -147,7 +150,7 @@ function ProductsContent() {
                   !category && 'bg-muted font-medium',
                 )}
               >
-                All Categories
+                {t('browse_all_categories')}
               </button>
               {categories.map((cat) => (
                 <button
@@ -166,7 +169,7 @@ function ProductsContent() {
 
           {/* Brands */}
           <div>
-            <h3 className="text-sm font-semibold mb-3">Brands</h3>
+            <h3 className="text-sm font-semibold mb-3">{t('brands')}</h3>
             <div className="space-y-1">
               <button
                 onClick={() => updateParams({ brand: '' })}
@@ -175,7 +178,7 @@ function ProductsContent() {
                   !brand && 'bg-muted font-medium',
                 )}
               >
-                All Brands
+                {t('brands')}
               </button>
               {brands.map((b) => (
                 <button
@@ -194,7 +197,7 @@ function ProductsContent() {
 
           {/* Price range */}
           <div>
-            <h3 className="text-sm font-semibold mb-3">Price Range (MAD)</h3>
+            <h3 className="text-sm font-semibold mb-3">Price Range (&euro;)</h3>
             <div className="flex items-center gap-2">
               <Input
                 type="number"
@@ -229,7 +232,7 @@ function ProductsContent() {
               }
             >
               <X className="mr-1 h-3 w-3" />
-              Clear filters
+              {tCommon('remove')}
             </Button>
           )}
         </aside>

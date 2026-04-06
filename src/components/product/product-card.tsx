@@ -2,18 +2,20 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { formatMAD } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import type { Product } from '@/types/product';
 import { Badge } from '@/components/ui/badge';
 import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAddToCart } from '@/hooks/use-cart';
+import { useTranslations } from 'next-intl';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const t = useTranslations('common');
   const primaryImage = product.images?.find((i) => i.is_primary) ?? product.images?.[0];
   const activeVariants = product.variants?.filter((v) => v.is_active) ?? [];
   const lowestVariant = activeVariants.sort((a, b) => a.price - b.price)[0];
@@ -72,7 +74,7 @@ export function ProductCard({ product }: ProductCardProps) {
                   className="flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
                   <ShoppingBag className="h-4 w-4" />
-                  Quick Add
+                  {t('add_to_cart')}
                 </button>
               )}
               <button
@@ -98,10 +100,10 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
           <div className="mt-2.5 flex items-center gap-2">
-            <span className="text-sm font-bold">{formatMAD(price)}</span>
+            <span className="text-sm font-bold">{formatCurrency(price)}</span>
             {comparePrice && comparePrice > price && (
               <span className="text-xs text-muted-foreground line-through">
-                {formatMAD(comparePrice)}
+                {formatCurrency(comparePrice)}
               </span>
             )}
           </div>

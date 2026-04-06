@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useCampaign } from '@/hooks/use-campaigns';
 import type { CampaignWithProducts } from '@/types/campaign';
-import { formatMAD } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 
@@ -94,7 +94,7 @@ export default function CampaignDetailPage() {
                   {product.name}
                 </h3>
                 <p className="text-sm font-semibold mt-1">
-                  {formatMAD(product.base_price)}
+                  {formatCurrency(product.base_price)}
                 </p>
               </div>
             </Link>

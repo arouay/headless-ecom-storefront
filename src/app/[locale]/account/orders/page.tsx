@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useOrders } from '@/hooks/use-orders';
 import type { Order } from '@/types/order';
-import { formatMAD } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Pagination } from '@/components/shared/pagination';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -65,7 +65,7 @@ export default function OrdersPage() {
               <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>{format(new Date(order.created_at), 'MMM d, yyyy')}</span>
                 <span className="font-semibold text-foreground">
-                  {formatMAD(order.grand_total)}
+                  {formatCurrency(order.grand_total)}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-1">
