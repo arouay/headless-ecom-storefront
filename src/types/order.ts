@@ -17,7 +17,7 @@ export interface OrderItem {
   sku: string;
   quantity: number;
   unit_price: number;
-  total_price: number;
+  total: number;
   created_at: string;
   updated_at: string;
 }
@@ -31,7 +31,7 @@ export interface Order {
   billing_address: Record<string, unknown>;
   subtotal: number;
   discount_amount: number;
-  shipping_cost: number;
+  shipping_total: number;
   tax_amount: number;
   grand_total: number;
   coupon_code: string | null;

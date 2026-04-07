@@ -84,7 +84,7 @@ export default function OrderDetailPage() {
               )}
               <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
             </div>
-            <p className="font-medium text-sm">{formatCurrency(item.total_price)}</p>
+            <p className="font-medium text-sm">{formatCurrency(item.total)}</p>
           </div>
         ))}
       </div>
@@ -103,7 +103,7 @@ export default function OrderDetailPage() {
         )}
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Shipping</span>
-          <span>{formatCurrency(order.shipping_cost)}</span>
+          <span>{formatCurrency(order.shipping_total)}</span>
         </div>
         {order.tax_amount > 0 && (
           <div className="flex justify-between text-sm">
