@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useProduct } from '@/hooks/use-products';
 import { useAddToCart } from '@/hooks/use-cart';
+import { useWishlists, useCreateWishlist, useAddToWishlist, useRemoveFromWishlist } from '@/hooks/use-wishlists';
 import { useReviewSummary, useProductReviews, useCreateReview } from '@/hooks/use-reviews';
 import { useAuthStore } from '@/stores/auth-store';
 import type { Product, ProductVariant, ProductImage } from '@/types/product';
@@ -277,6 +278,11 @@ export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data, isLoading } = useProduct(slug);
   const addToCart = useAddToCart();
+  const { isAuthenticated } = useAuthStore();
+  const { data: wishlists } = useWishlists();
+  const createWishlist = useCreateWishlist();
+  const addToWishlist = useAddToWishlist();
+  const removeFromWishlist = useRemoveFromWishlist();
   const t = useTranslations('product');
   const tCommon = useTranslations('common');
   const tNav = useTranslations('nav');
@@ -318,6 +324,35 @@ export default function ProductDetailPage() {
   const images = product.images ?? [];
   const variants = (product.variants ?? []).filter((v) => v.is_active);
   const active = selectedVariant ?? variants[0] ?? null;
+
+  const wishlistItem = wishlists
+    ?.flatMap((w) => w.items.map((item) => ({ ...item, _wishlistId: w.id })))
+    .find((item) => item.product_id === product.id);
+  const isInWishlist = !!wishlistItem;
+
+  const handleToggleWishlist = async () => {
+    if (!isAuthenticated) {
+      toast('error', 'Please log in to use wishlists.');
+      return;
+    }
+
+    if (isInWishlist && wishlistItem) {
+      removeFromWishlist.mutate(
+        { wishlistId: wishlistItem._wishlistId, itemId: wishlistItem.id },
+        { onSuccess: () => toast('success', 'Removed from wishlist.') },
+      );
+    } else {
+      let targetWishlistId = wishlists?.[0]?.id;
+      if (!targetWishlistId) {
+        const newWishlist = await createWishlist.mutateAsync({ name: 'My Wishlist' });
+        targetWishlistId = newWishlist.id;
+      }
+      addToWishlist.mutate(
+        { wishlistId: targetWishlistId, product_id: product.id, variant_id: active?.id },
+        { onSuccess: () => toast('success', `${product.name} added to wishlist!`) },
+      );
+    }
+  };
 
   const handleAddToCart = () => {
     if (!active) return;
@@ -450,8 +485,14 @@ export default function ProductDetailPage() {
               {tCommon('add_to_cart')}
             </Button>
 
-            <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl">
-              <Heart className="h-5 w-5" />
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-12 w-12 rounded-xl"
+              onClick={handleToggleWishlist}
+              loading={addToWishlist.isPending || removeFromWishlist.isPending || createWishlist.isPending}
+            >
+              <Heart className={cn('h-5 w-5', isInWishlist && 'fill-red-500 text-red-500')} />
             </Button>
 
             <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl">

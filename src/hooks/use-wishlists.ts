@@ -2,14 +2,17 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { useAuthStore } from '@/stores/auth-store';
 import type { Wishlist } from '@/types/wishlist';
 import type { ApiResponse } from '@/types/api';
 
 export function useWishlists() {
+  const { isAuthenticated } = useAuthStore();
   return useQuery({
     queryKey: ['wishlists'],
     queryFn: () =>
       api.get<ApiResponse<Wishlist[]>>('/wishlists').then((r) => r.data.data),
+    enabled: isAuthenticated,
   });
 }
 

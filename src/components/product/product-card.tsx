@@ -8,6 +8,10 @@ import { Badge } from '@/components/ui/badge';
 import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAddToCart } from '@/hooks/use-cart';
+import { useWishlists, useCreateWishlist, useAddToWishlist, useRemoveFromWishlist } from '@/hooks/use-wishlists';
+import { useAuthStore } from '@/stores/auth-store';
+import { toast } from '@/components/ui/toaster';
+import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 
 interface ProductCardProps {
@@ -22,6 +26,43 @@ export function ProductCard({ product }: ProductCardProps) {
   const price = lowestVariant?.price ?? 0;
   const comparePrice = lowestVariant?.compare_at_price;
   const addToCart = useAddToCart();
+  const { isAuthenticated } = useAuthStore();
+  const { data: wishlists } = useWishlists();
+  const createWishlist = useCreateWishlist();
+  const addToWishlist = useAddToWishlist();
+  const removeFromWishlist = useRemoveFromWishlist();
+
+  const wishlistItem = wishlists
+    ?.flatMap((w) => w.items.map((item) => ({ ...item, _wishlistId: w.id })))
+    .find((item) => item.product_id === product.id);
+  const isInWishlist = !!wishlistItem;
+
+  const handleToggleWishlist = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!isAuthenticated) {
+      toast('error', 'Please log in to use wishlists.');
+      return;
+    }
+
+    if (isInWishlist && wishlistItem) {
+      removeFromWishlist.mutate(
+        { wishlistId: wishlistItem._wishlistId, itemId: wishlistItem.id },
+        { onSuccess: () => toast('success', 'Removed from wishlist.') },
+      );
+    } else {
+      let targetWishlistId = wishlists?.[0]?.id;
+      if (!targetWishlistId) {
+        const newWishlist = await createWishlist.mutateAsync({ name: 'My Wishlist' });
+        targetWishlistId = newWishlist.id;
+      }
+      addToWishlist.mutate(
+        { wishlistId: targetWishlistId, product_id: product.id, variant_id: lowestVariant?.id },
+        { onSuccess: () => toast('success', `${product.name} added to wishlist!`) },
+      );
+    }
+  };
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -78,13 +119,10 @@ export function ProductCard({ product }: ProductCardProps) {
                 </button>
               )}
               <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
+                onClick={handleToggleWishlist}
                 className="h-10 w-10 flex items-center justify-center rounded-xl bg-white/90 hover:bg-white text-foreground transition-colors"
               >
-                <Heart className="h-4 w-4" />
+                <Heart className={cn('h-4 w-4', isInWishlist && 'fill-red-500 text-red-500')} />
               </button>
             </div>
           </div>
