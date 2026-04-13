@@ -124,9 +124,9 @@ export default function CheckoutPage() {
         customer_phone: phone || undefined,
       },
       {
-        onSuccess: (order) => {
-          toast('success', 'Order placed successfully!');
-          router.push(`/account/orders/${order.id}`);
+        onSuccess: (result) => {
+          toast('success', 'Order created! Proceeding to payment...');
+          router.push(`/checkout/payment/${result.orderId}?provider=${paymentProvider}`);
         },
         onError: () => {
           toast('error', 'Failed to place order. Please try again.');

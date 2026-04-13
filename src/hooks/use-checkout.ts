@@ -2,9 +2,28 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import type { Order } from '@/types/order';
 import type { ShippingRate } from '@/types/shipping';
 import type { ApiResponse } from '@/types/api';
+
+export interface CheckoutResult {
+  orderId: string;
+  orderNumber: string;
+  grandTotal: number;
+}
+
+interface PaymentIntentResponse {
+  payment: {
+    id: string;
+    order_id: string;
+    provider: string;
+    provider_payment_id: string | null;
+    status: string;
+    amount: number;
+    currency: string;
+  };
+  clientSecret?: string;
+  approvalUrl?: string;
+}
 
 export function useShippingRates() {
   return useMutation({
@@ -28,7 +47,7 @@ export function usePlaceOrder() {
       customer_phone?: string;
     }) =>
       api
-        .post<ApiResponse<Order>>('/checkout', data)
+        .post<ApiResponse<CheckoutResult>>('/checkout', data)
         .then((r) => r.data.data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['cart'] });
@@ -51,7 +70,18 @@ export function useCreatePaymentIntent() {
       cancelUrl?: string;
     }) =>
       api
-        .post(`/payments/${orderId}/intent`, { provider, returnUrl, cancelUrl })
+        .post<ApiResponse<PaymentIntentResponse>>(`/payments/${orderId}/intent`, {
+          provider,
+          returnUrl,
+          cancelUrl,
+        })
         .then((r) => r.data.data),
+  });
+}
+
+export function useCapturePayment() {
+  return useMutation({
+    mutationFn: (orderId: string) =>
+      api.post(`/payments/${orderId}/capture`).then((r) => r.data.data),
   });
 }
