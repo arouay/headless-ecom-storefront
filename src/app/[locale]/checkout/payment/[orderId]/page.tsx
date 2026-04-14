@@ -233,6 +233,7 @@ export default function PaymentPage() {
             }}
           >
             <PayPalButtons
+              fundingSource="paypal"
               style={{ layout: 'vertical', shape: 'rect', label: 'pay', height: 50 }}
               createOrder={async () => {
                 const data = await createIntent.mutateAsync({
