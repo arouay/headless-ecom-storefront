@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
-import { stripePromise } from '@/lib/stripe';
+import { getStripe } from '@/lib/stripe';
 import { useCreatePaymentIntent, useCapturePayment } from '@/hooks/use-checkout';
 import { useOrder } from '@/hooks/use-orders';
 import { useMarketStore } from '@/stores/market-store';
@@ -78,7 +78,7 @@ function StripeCardForm({ orderId, amount }: { orderId: string; amount: number }
 // Main Payment Page
 // ---------------------------------------------------------------------------
 export default function PaymentPage() {
-  const { orderId } = useParams<{ orderId: string }>();
+  const { orderId, locale } = useParams<{ orderId: string; locale: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
   const provider = searchParams.get('provider') || 'stripe';
@@ -177,9 +177,10 @@ export default function PaymentPage() {
 
           {clientSecret ? (
             <Elements
-              stripe={stripePromise}
+              stripe={getStripe(locale)}
               options={{
                 clientSecret,
+                locale: locale as 'auto',
                 appearance: {
                   theme: 'stripe',
                   variables: {
