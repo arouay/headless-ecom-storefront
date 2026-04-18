@@ -37,13 +37,17 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-sm font-[family-name:var(--font-display)]">S</span>
-              </div>
-              <span className="text-lg font-bold font-[family-name:var(--font-display)]">
-                Souk Maison
+            <div className="flex flex-col items-start mb-4">
+              <span className="text-xl font-bold tracking-[0.3em] uppercase font-[family-name:var(--font-display)]">
+                Zowevi
               </span>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="h-px w-4 bg-primary/60" />
+                <span className="text-[8px] tracking-[0.3em] uppercase text-muted-foreground font-medium">
+                  Timeless Elegance
+                </span>
+                <span className="h-px w-4 bg-primary/60" />
+              </div>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed mb-6">
               {tFooter('description')}
@@ -59,7 +63,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4 shrink-0" />
-                <span>hello@soukmaison.com</span>
+                <span>hello@zowevi.com</span>
               </div>
             </div>
           </div>
@@ -121,7 +125,7 @@ export function Footer() {
       <div className="border-t">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} Souk Maison. {tFooter('rights_reserved')}
+            &copy; {new Date().getFullYear()} ZOWEVI. {tFooter('rights_reserved')}
           </p>
           <div className="flex items-center gap-6 text-xs text-muted-foreground">
             <Link href="#" className="hover:text-foreground transition-colors">{tFooter('privacy')}</Link>

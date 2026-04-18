@@ -78,14 +78,16 @@ export function Header() {
             </button>
 
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-sm font-[family-name:var(--font-display)]">S</span>
-              </div>
-              <div className="hidden sm:block">
-                <span className="text-lg font-bold tracking-tight font-[family-name:var(--font-display)] group-hover:text-primary transition-colors">
-                  Souk Maison
+            <Link href="/" className="group flex flex-col items-center leading-none">
+              <span className="text-xl font-bold tracking-[0.3em] uppercase font-[family-name:var(--font-display)] group-hover:text-primary transition-colors">
+                Zowevi
+              </span>
+              <div className="hidden sm:flex items-center gap-2 mt-0.5">
+                <span className="h-px w-4 bg-primary/60" />
+                <span className="text-[8px] tracking-[0.3em] uppercase text-muted-foreground font-medium">
+                  Timeless Elegance
                 </span>
+                <span className="h-px w-4 bg-primary/60" />
               </div>
             </Link>
 
@@ -267,11 +269,13 @@ export function Header() {
               className="fixed left-0 top-0 bottom-0 z-[61] w-80 bg-background shadow-2xl lg:hidden flex flex-col"
             >
               <div className="flex items-center justify-between p-5 border-b">
-                <div className="flex items-center gap-2">
-                  <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center">
-                    <span className="text-primary-foreground font-bold text-xs font-[family-name:var(--font-display)]">S</span>
+                <div className="flex flex-col items-center leading-none">
+                  <span className="font-bold text-lg tracking-[0.3em] uppercase font-[family-name:var(--font-display)]">Zowevi</span>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="h-px w-3 bg-primary/60" />
+                    <span className="text-[7px] tracking-[0.3em] uppercase text-muted-foreground font-medium">Timeless Elegance</span>
+                    <span className="h-px w-3 bg-primary/60" />
                   </div>
-                  <span className="font-bold text-lg font-[family-name:var(--font-display)]">Souk Maison</span>
                 </div>
                 <button onClick={() => setMobileOpen(false)} className="p-1 hover:bg-muted rounded-lg">
                   <X className="h-5 w-5" />

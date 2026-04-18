@@ -16,14 +16,14 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Souk Maison | Authentic Craftsmanship',
-    template: '%s | Souk Maison',
+    default: 'ZOWEVI | Timeless Elegance',
+    template: '%s | ZOWEVI',
   },
   description:
-    'Discover handcrafted treasures — from artisan leather goods and decor to spices and handwoven textiles. Curated for your home.',
+    'Discover handcrafted luxury leather goods — artisan bags, wallets and accessories made with love. Timeless elegance for the discerning.',
   openGraph: {
     type: 'website',
-    siteName: 'Souk Maison',
+    siteName: 'ZOWEVI',
   },
 };
 

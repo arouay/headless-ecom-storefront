@@ -32,7 +32,7 @@ export default function RegisterPage() {
       { ...form, phone: form.phone || undefined },
       {
         onSuccess: () => {
-          toast('success', 'Welcome to Souk Maison! Your account has been created.');
+          toast('success', 'Welcome to ZOWEVI! Your account has been created.');
           router.push('/account');
         },
       },
