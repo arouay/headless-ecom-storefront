@@ -99,6 +99,8 @@
     "subtotal": "Sous-total",
     "shipping": "Livraison",
     "discount": "Réduction",
+    "vat": "TVA",
+    "vat_included": "dont {amount} de TVA",
     "total": "Total",
     "select_address": "Sélectionnez une adresse",
     "no_addresses": "Aucune adresse trouvée"
@@ -123,7 +125,21 @@
     "profile": "Profil",
     "no_orders": "Aucune commande",
     "order_number": "Commande #{number}",
-    "view_order": "Voir la commande"
+    "view_order": "Voir la commande",
+    "back_to_orders": "Retour aux commandes",
+    "placed_on": "Passée le {date}",
+    "order_not_found": "Commande introuvable",
+    "subtotal": "Sous-total",
+    "discount": "Réduction",
+    "shipping": "Livraison",
+    "vat": "TVA",
+    "total": "Total",
+    "cancel_order": "Annuler la commande",
+    "qty": "Qté : {count}",
+    "items_count": "{count} article(s)",
+    "complete_payment": "Finaliser le paiement",
+    "secure_payment": "Paiement sécurisé",
+    "credit_card": "Carte bancaire"
   },
   "auth": {
     "login_title": "Bon retour",

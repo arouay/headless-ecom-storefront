@@ -99,6 +99,8 @@
     "subtotal": "Subtotal",
     "shipping": "Shipping",
     "discount": "Discount",
+    "vat": "VAT",
+    "vat_included": "incl. {amount} VAT",
     "total": "Total",
     "select_address": "Select an address",
     "no_addresses": "No addresses found"
@@ -123,7 +125,21 @@
     "profile": "Profile",
     "no_orders": "No orders yet",
     "order_number": "Order #{number}",
-    "view_order": "View Order"
+    "view_order": "View Order",
+    "back_to_orders": "Back to Orders",
+    "placed_on": "Placed on {date}",
+    "order_not_found": "Order not found",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "vat": "VAT",
+    "total": "Total",
+    "cancel_order": "Cancel Order",
+    "qty": "Qty: {count}",
+    "items_count": "{count} item(s)",
+    "complete_payment": "Complete Payment",
+    "secure_payment": "Secure payment",
+    "credit_card": "Credit / Debit Card"
   },
   "auth": {
     "login_title": "Welcome back",

@@ -99,6 +99,8 @@
     "subtotal": "Zwischensumme",
     "shipping": "Versand",
     "discount": "Rabatt",
+    "vat": "MwSt.",
+    "vat_included": "inkl. {amount} MwSt.",
     "total": "Gesamt",
     "select_address": "Adresse auswählen",
     "no_addresses": "Keine Adressen gefunden"
@@ -123,7 +125,21 @@
     "profile": "Profil",
     "no_orders": "Noch keine Bestellungen",
     "order_number": "Bestellung #{number}",
-    "view_order": "Bestellung ansehen"
+    "view_order": "Bestellung ansehen",
+    "back_to_orders": "Zurück zu Bestellungen",
+    "placed_on": "Bestellt am {date}",
+    "order_not_found": "Bestellung nicht gefunden",
+    "subtotal": "Zwischensumme",
+    "discount": "Rabatt",
+    "shipping": "Versand",
+    "vat": "MwSt.",
+    "total": "Gesamt",
+    "cancel_order": "Bestellung stornieren",
+    "qty": "Menge: {count}",
+    "items_count": "{count} Artikel",
+    "complete_payment": "Zahlung abschließen",
+    "secure_payment": "Sichere Zahlung",
+    "credit_card": "Kredit-/Debitkarte"
   },
   "auth": {
     "login_title": "Willkommen zurück",

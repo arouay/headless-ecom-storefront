@@ -99,6 +99,8 @@
     "subtotal": "Subtotaal",
     "shipping": "Verzending",
     "discount": "Korting",
+    "vat": "BTW",
+    "vat_included": "incl. {amount} BTW",
     "total": "Totaal",
     "select_address": "Selecteer een adres",
     "no_addresses": "Geen adressen gevonden"
@@ -123,7 +125,21 @@
     "profile": "Profiel",
     "no_orders": "Nog geen bestellingen",
     "order_number": "Bestelling #{number}",
-    "view_order": "Bestelling bekijken"
+    "view_order": "Bestelling bekijken",
+    "back_to_orders": "Terug naar bestellingen",
+    "placed_on": "Geplaatst op {date}",
+    "order_not_found": "Bestelling niet gevonden",
+    "subtotal": "Subtotaal",
+    "discount": "Korting",
+    "shipping": "Verzending",
+    "vat": "BTW",
+    "total": "Totaal",
+    "cancel_order": "Bestelling annuleren",
+    "qty": "Aantal: {count}",
+    "items_count": "{count} artikel(en)",
+    "complete_payment": "Betaling voltooien",
+    "secure_payment": "Veilige betaling",
+    "credit_card": "Credit-/debetkaart"
   },
   "auth": {
     "login_title": "Welkom terug",

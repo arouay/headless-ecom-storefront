@@ -377,13 +377,18 @@ export default function CheckoutPage() {
               </span>
             </div>
           )}
-          <div className="border-t pt-2.5 flex justify-between items-baseline">
-            <span className="font-semibold">{t('total')}</span>
-            <span className="text-xl font-bold">
-              {formatCurrency(
-                (cart?.subtotal ?? 0) + (shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0),
-              )}
-            </span>
+          <div className="border-t pt-2.5 space-y-1.5">
+            <div className="flex justify-between items-baseline">
+              <span className="font-semibold">{t('total')}</span>
+              <span className="text-xl font-bold">
+                {formatCurrency(
+                  (cart?.subtotal ?? 0) + (shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0),
+                )}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground text-right">
+              {t('vat_included', { amount: t('vat') })}
+            </p>
           </div>
         </div>
       </div>

@@ -99,6 +99,8 @@
     "subtotal": "Subtotale",
     "shipping": "Spedizione",
     "discount": "Sconto",
+    "vat": "IVA",
+    "vat_included": "incl. {amount} di IVA",
     "total": "Totale",
     "select_address": "Seleziona un indirizzo",
     "no_addresses": "Nessun indirizzo trovato"
@@ -123,7 +125,21 @@
     "profile": "Profilo",
     "no_orders": "Nessun ordine",
     "order_number": "Ordine #{number}",
-    "view_order": "Vedi ordine"
+    "view_order": "Vedi ordine",
+    "back_to_orders": "Torna agli ordini",
+    "placed_on": "Effettuato il {date}",
+    "order_not_found": "Ordine non trovato",
+    "subtotal": "Subtotale",
+    "discount": "Sconto",
+    "shipping": "Spedizione",
+    "vat": "IVA",
+    "total": "Totale",
+    "cancel_order": "Annulla ordine",
+    "qty": "Qtà: {count}",
+    "items_count": "{count} articolo/i",
+    "complete_payment": "Completa il pagamento",
+    "secure_payment": "Pagamento sicuro",
+    "credit_card": "Carta di credito / debito"
   },
   "auth": {
     "login_title": "Bentornato",

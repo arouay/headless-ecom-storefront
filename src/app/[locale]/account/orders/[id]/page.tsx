@@ -10,12 +10,14 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { data, isLoading } = useOrder(id);
   const cancelOrder = useCancelOrder();
+  const t = useTranslations('account');
 
   if (isLoading) {
     return (
@@ -29,10 +31,10 @@ export default function OrderDetailPage() {
   if (!data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-lg font-medium">Order not found</p>
+        <p className="text-lg font-medium">{t('order_not_found')}</p>
         <Link href="/account/orders">
           <Button variant="outline" className="mt-4">
-            Back to Orders
+            {t('back_to_orders')}
           </Button>
         </Link>
       </div>
@@ -49,14 +51,14 @@ export default function OrderDetailPage() {
         className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
       >
         <ArrowLeft className="mr-1 h-4 w-4" />
-        Back to Orders
+        {t('back_to_orders')}
       </Link>
 
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Order #{order.order_number}</h1>
+          <h1 className="text-2xl font-bold">{t('order_number', { number: order.order_number })}</h1>
           <p className="text-sm text-muted-foreground">
-            Placed on {format(new Date(order.created_at), 'MMMM d, yyyy')}
+            {t('placed_on', { date: format(new Date(order.created_at), 'MMMM d, yyyy') })}
           </p>
         </div>
         <Badge
@@ -82,7 +84,7 @@ export default function OrderDetailPage() {
               {item.variant_name && (
                 <p className="text-xs text-muted-foreground">{item.variant_name}</p>
               )}
-              <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+              <p className="text-xs text-muted-foreground">{t('qty', { count: item.quantity })}</p>
             </div>
             <p className="font-medium text-sm">{formatCurrency(item.total)}</p>
           </div>
@@ -92,27 +94,27 @@ export default function OrderDetailPage() {
       {/* Totals */}
       <div className="rounded-xl border p-4 space-y-2 mb-6">
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Subtotal</span>
+          <span className="text-muted-foreground">{t('subtotal')}</span>
           <span>{formatCurrency(order.subtotal)}</span>
         </div>
         {order.discount_amount > 0 && (
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Discount</span>
+            <span className="text-muted-foreground">{t('discount')}</span>
             <span className="text-success">-{formatCurrency(order.discount_amount)}</span>
           </div>
         )}
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Shipping</span>
+          <span className="text-muted-foreground">{t('shipping')}</span>
           <span>{formatCurrency(order.shipping_total)}</span>
         </div>
         {order.tax_amount > 0 && (
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Tax</span>
+            <span className="text-muted-foreground">{t('vat')}</span>
             <span>{formatCurrency(order.tax_amount)}</span>
           </div>
         )}
         <div className="border-t pt-2 flex justify-between font-semibold">
-          <span>Total</span>
+          <span>{t('total')}</span>
           <span>{formatCurrency(order.grand_total)}</span>
         </div>
       </div>
@@ -127,7 +129,7 @@ export default function OrderDetailPage() {
           }
           loading={cancelOrder.isPending}
         >
-          Cancel Order
+          {t('cancel_order')}
         </Button>
       )}
     </div>

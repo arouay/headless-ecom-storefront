@@ -12,9 +12,9 @@ import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toaster';
-import api from '@/lib/api';
 import { Lock, CreditCard, ArrowLeft, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 // ---------------------------------------------------------------------------
 // Stripe Card Form (rendered inside <Elements>)
@@ -81,6 +81,8 @@ export default function PaymentPage() {
   const { orderId, locale } = useParams<{ orderId: string; locale: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const t = useTranslations('account');
+  const tCommon = useTranslations('common');
   const provider = searchParams.get('provider') || 'stripe';
   const { data: order, isLoading: orderLoading } = useOrder(orderId);
   const createIntent = useCreatePaymentIntent();
@@ -125,9 +127,9 @@ export default function PaymentPage() {
   if (!order) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <p className="text-lg font-medium">Order not found</p>
+        <p className="text-lg font-medium">{t('order_not_found')}</p>
         <Link href="/products">
-          <Button variant="outline" className="mt-4 rounded-xl">Back to Products</Button>
+          <Button variant="outline" className="mt-4 rounded-xl">{tCommon('back')}</Button>
         </Link>
       </div>
     );
@@ -145,24 +147,30 @@ export default function PaymentPage() {
             href="/checkout"
             className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-2"
           >
-            <ArrowLeft className="mr-1 h-4 w-4" /> Back
+            <ArrowLeft className="mr-1 h-4 w-4" /> {tCommon('back')}
           </Link>
-          <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Complete Payment</h1>
+          <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">{t('complete_payment')}</h1>
         </div>
         <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <Lock className="h-3 w-3" />
-          Secure payment
+          {t('secure_payment')}
         </div>
       </div>
 
       {/* Order summary */}
       <div className="rounded-2xl border p-5 mb-8 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">Order #{order.order_number}</span>
-          <span className="text-sm font-medium">{order.items?.length ?? 0} item(s)</span>
+          <span className="text-sm text-muted-foreground">{t('order_number', { number: order.order_number })}</span>
+          <span className="text-sm font-medium">{t('items_count', { count: order.items?.length ?? 0 })}</span>
         </div>
+        {order.tax_amount > 0 && (
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">{t('vat')}</span>
+            <span>{formatCurrency(order.tax_amount)}</span>
+          </div>
+        )}
         <div className="border-t pt-2 flex items-center justify-between">
-          <span className="font-semibold">Total</span>
+          <span className="font-semibold">{t('total')}</span>
           <span className="text-xl font-bold">{formatCurrency(amount)}</span>
         </div>
       </div>
@@ -172,7 +180,7 @@ export default function PaymentPage() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 mb-4">
             <CreditCard className="h-5 w-5 text-muted-foreground" />
-            <h2 className="text-lg font-semibold">Credit / Debit Card</h2>
+            <h2 className="text-lg font-semibold">{t('credit_card')}</h2>
           </div>
 
           {clientSecret ? (
