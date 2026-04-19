@@ -13,7 +13,7 @@ export function Footer() {
     { label: tFooter('all_products'), href: '/products' },
     { label: tNav('categories'), href: '/categories' },
     { label: tNav('brands'), href: '/brands' },
-    { label: tNav('collections'), href: '/campaigns' },
+    { label: tNav('campaigns'), href: '/campaigns' },
   ];
 
   const accountLinks = [
@@ -24,10 +24,10 @@ export function Footer() {
   ];
 
   const helpLinks = [
-    { label: tFooter('track_order'), href: '/track' },
-    { label: tFooter('shipping_info'), href: '#' },
-    { label: tFooter('returns'), href: '#' },
-    { label: tFooter('contact'), href: '#' },
+    { label: tFooter('shipping_info'), href: '/info/shipping' },
+    { label: tFooter('returns'), href: '/info/returns' },
+    { label: tFooter('faq'), href: '/info/faq' },
+    { label: tFooter('contact'), href: '/info/contact' },
   ];
 
   return (
@@ -128,9 +128,9 @@ export function Footer() {
             &copy; {new Date().getFullYear()} ZOWEVI. {tFooter('rights_reserved')}
           </p>
           <div className="flex items-center gap-6 text-xs text-muted-foreground">
-            <Link href="#" className="hover:text-foreground transition-colors">{tFooter('privacy')}</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">{tFooter('terms')}</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">{tFooter('cookie')}</Link>
+            <Link href="/info/privacy" className="hover:text-foreground transition-colors">{tFooter('privacy')}</Link>
+            <Link href="/info/terms" className="hover:text-foreground transition-colors">{tFooter('terms')}</Link>
+            <Link href="/info/cookie" className="hover:text-foreground transition-colors">{tFooter('cookie')}</Link>
           </div>
         </div>
       </div>
