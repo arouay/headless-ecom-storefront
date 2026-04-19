@@ -135,6 +135,7 @@
     "vat": "TVA",
     "total": "Total",
     "cancel_order": "Annuler la commande",
+    "download_invoice": "Télécharger la facture",
     "qty": "Qté : {count}",
     "items_count": "{count} article(s)",
     "complete_payment": "Finaliser le paiement",

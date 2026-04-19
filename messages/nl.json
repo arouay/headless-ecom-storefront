@@ -135,6 +135,7 @@
     "vat": "BTW",
     "total": "Totaal",
     "cancel_order": "Bestelling annuleren",
+    "download_invoice": "Factuur downloaden",
     "qty": "Aantal: {count}",
     "items_count": "{count} artikel(en)",
     "complete_payment": "Betaling voltooien",

@@ -24,6 +24,24 @@ export function useOrder(id: string) {
   });
 }
 
+export function useDownloadInvoice() {
+  return useMutation({
+    mutationFn: async ({ id, locale }: { id: string; locale: string }) => {
+      const response = await api.get(`/orders/${id}/invoice`, { responseType: 'blob', params: { locale } });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      const disposition = response.headers['content-disposition'];
+      const filename = disposition?.match(/filename="(.+)"/)?.[1] || `invoice-${id}.pdf`;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    },
+  });
+}
+
 export function useCancelOrder() {
   const qc = useQueryClient();
   return useMutation({

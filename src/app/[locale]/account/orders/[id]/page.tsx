@@ -2,21 +2,22 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useOrder, useCancelOrder } from '@/hooks/use-orders';
-import type { Order } from '@/types/order';
+import { useOrder, useCancelOrder, useDownloadInvoice } from '@/hooks/use-orders';
+import type { Order, OrderStatus } from '@/types/order';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function OrderDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id, locale } = useParams<{ id: string; locale: string }>();
   const router = useRouter();
   const { data, isLoading } = useOrder(id);
   const cancelOrder = useCancelOrder();
+  const downloadInvoice = useDownloadInvoice();
   const t = useTranslations('account');
 
   if (isLoading) {
@@ -42,7 +43,10 @@ export default function OrderDetailPage() {
   }
 
   const order = data as Order;
-  const canCancel = order.status === 'pending' || order.status === 'confirmed';
+  const cancellableStatuses: OrderStatus[] = ['pending', 'confirmed'];
+  const invoiceableStatuses: OrderStatus[] = ['confirmed', 'processing', 'shipped', 'delivered'];
+  const canCancel = cancellableStatuses.includes(order.status);
+  const hasInvoice = invoiceableStatuses.includes(order.status);
 
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
@@ -119,19 +123,31 @@ export default function OrderDetailPage() {
         </div>
       </div>
 
-      {canCancel && (
-        <Button
-          variant="destructive"
-          onClick={() =>
-            cancelOrder.mutate(order.id, {
-              onSuccess: () => router.refresh(),
-            })
-          }
-          loading={cancelOrder.isPending}
-        >
-          {t('cancel_order')}
-        </Button>
-      )}
+      <div className="flex items-center gap-3">
+        {hasInvoice && (
+          <Button
+            variant="outline"
+            onClick={() => downloadInvoice.mutate({ id: order.id, locale })}
+            loading={downloadInvoice.isPending}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            {t('download_invoice')}
+          </Button>
+        )}
+        {canCancel && (
+          <Button
+            variant="destructive"
+            onClick={() =>
+              cancelOrder.mutate(order.id, {
+                onSuccess: () => router.refresh(),
+              })
+            }
+            loading={cancelOrder.isPending}
+          >
+            {t('cancel_order')}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

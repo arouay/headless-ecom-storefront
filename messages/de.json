@@ -135,6 +135,7 @@
     "vat": "MwSt.",
     "total": "Gesamt",
     "cancel_order": "Bestellung stornieren",
+    "download_invoice": "Rechnung herunterladen",
     "qty": "Menge: {count}",
     "items_count": "{count} Artikel",
     "complete_payment": "Zahlung abschließen",

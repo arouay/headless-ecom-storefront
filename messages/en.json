@@ -135,6 +135,7 @@
     "vat": "VAT",
     "total": "Total",
     "cancel_order": "Cancel Order",
+    "download_invoice": "Download Invoice",
     "qty": "Qty: {count}",
     "items_count": "{count} item(s)",
     "complete_payment": "Complete Payment",
