@@ -100,7 +100,7 @@
     "shipping": "Spedizione",
     "discount": "Sconto",
     "vat": "IVA",
-    "vat_included": "incl. {amount} di IVA",
+    "vat_included": "IVA inclusa",
     "total": "Totale",
     "select_address": "Seleziona un indirizzo",
     "no_addresses": "Nessun indirizzo trovato"

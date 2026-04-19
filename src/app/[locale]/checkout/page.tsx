@@ -62,6 +62,9 @@ export default function CheckoutPage() {
     }
   }, [billingAddresses, billingAddressId]);
 
+  const subtotal = cart?.subtotal ?? 0;
+  const shippingCost = shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0;
+
   if (!isAuthenticated) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
@@ -367,27 +370,23 @@ export default function CheckoutPage() {
           </div>
           <div className="border-t pt-2.5 flex justify-between text-sm">
             <span className="text-muted-foreground">{t('subtotal')}</span>
-            <span className="font-medium">{formatCurrency(cart?.subtotal ?? 0)}</span>
+            <span className="font-medium">{formatCurrency(subtotal)}</span>
           </div>
           {selectedRateId && shippingRates.length > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">{t('shipping')}</span>
-              <span className="font-medium">
-                {formatCurrency(shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0)}
-              </span>
+              <span className="font-medium">{formatCurrency(shippingCost)}</span>
             </div>
           )}
           <div className="border-t pt-2.5 space-y-1.5">
             <div className="flex justify-between items-baseline">
               <span className="font-semibold">{t('total')}</span>
               <span className="text-xl font-bold">
-                {formatCurrency(
-                  (cart?.subtotal ?? 0) + (shippingRates.find((r) => r.id === selectedRateId)?.price ?? 0),
-                )}
+                {formatCurrency(subtotal + shippingCost)}
               </span>
             </div>
             <p className="text-xs text-muted-foreground text-right">
-              {t('vat_included', { amount: t('vat') })}
+              {t('vat_included')}
             </p>
           </div>
         </div>

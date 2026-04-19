@@ -100,7 +100,7 @@
     "shipping": "Verzending",
     "discount": "Korting",
     "vat": "BTW",
-    "vat_included": "incl. {amount} BTW",
+    "vat_included": "BTW inbegrepen",
     "total": "Totaal",
     "select_address": "Selecteer een adres",
     "no_addresses": "Geen adressen gevonden"

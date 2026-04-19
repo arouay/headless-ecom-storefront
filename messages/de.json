@@ -100,7 +100,7 @@
     "shipping": "Versand",
     "discount": "Rabatt",
     "vat": "MwSt.",
-    "vat_included": "inkl. {amount} MwSt.",
+    "vat_included": "MwSt. inbegriffen",
     "total": "Gesamt",
     "select_address": "Adresse auswählen",
     "no_addresses": "Keine Adressen gefunden"

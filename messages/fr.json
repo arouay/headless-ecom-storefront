@@ -100,7 +100,7 @@
     "shipping": "Livraison",
     "discount": "Réduction",
     "vat": "TVA",
-    "vat_included": "dont {amount} de TVA",
+    "vat_included": "TVA incluse",
     "total": "Total",
     "select_address": "Sélectionnez une adresse",
     "no_addresses": "Aucune adresse trouvée"
