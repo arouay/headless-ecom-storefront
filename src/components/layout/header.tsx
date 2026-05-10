@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import { AnnouncementBar } from './announcement-bar';
 
 export function Header() {
   const router = useRouter();
@@ -56,9 +57,7 @@ export function Header() {
   return (
     <>
       {/* Announcement bar */}
-      <div className="bg-accent text-accent-foreground text-center text-xs py-2.5 px-4 font-medium tracking-wide">
-        {t('announcement')}
-      </div>
+      <AnnouncementBar />
 
       <header
         className={cn(
